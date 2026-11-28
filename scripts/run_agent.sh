@@ -14,6 +14,10 @@
 # categories when it doesn't set them (scripts/agent_registry.py resolves them), and the domain's body
 # is appended to its system prompt. A domain agent run on its own gets resources/agents/headless.md
 # appended, the headless rules every job file carries in its own body.
+# Advisor (2026-11-28), opt-in per job and never inherited: `advisor: <model>` (e.g. fable) becomes
+# --advisor; every other job runs with CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1, so an interactive
+# advisorModel setting never leaks into the jobs. Advisor spend is in total_cost_usd and counts
+# against budget_usd; the ledger keeps it apart in cost_by_model.
 # The vault is snapshotted into its private history (scripts/vault_history.sh) before the run
 # (as "unattributed") and after it (as <job>), so every vault change is attributable and undoable.
 #
@@ -38,7 +42,7 @@ GIT_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknow
 [ -n "$(git -C "$REPO_ROOT" status --porcelain 2>/dev/null)" ] && GIT_SHA="$GIT_SHA-dirty"
 
 AGENT_ARGS=()
-BUDGET=""; EFFORT=""; DOMAIN=""; CATEGORIES=""
+BUDGET=""; EFFORT=""; DOMAIN=""; CATEGORIES=""; ADVISOR=""
 AGENT_FILE="$REPO_ROOT/.claude/agents/$JOB.md"
 REGISTRY="$REPO_ROOT/scripts/agent_registry.py"
 if [ -f "$AGENT_FILE" ]; then
@@ -51,6 +55,8 @@ if [ -f "$AGENT_FILE" ]; then
   # (Anthropic, Prompting Claude Sonnet 5.5 / Opus 5.5), so each job pins it next to its pinned model.
   EFFORT="$(/usr/bin/python3 "$REGISTRY" get "$JOB" effort 2>/dev/null | tr -cd 'a-z')"
   [ -n "$EFFORT" ] && AGENT_ARGS+=(--effort "$EFFORT")
+  ADVISOR="$(sed -n 's/^advisor:[[:space:]]*\([a-z0-9.-]*\).*/\1/p' "$AGENT_FILE" | head -1)"
+  [ -n "$ADVISOR" ] && AGENT_ARGS+=(--advisor "$ADVISOR")
   # Bash sandbox (G4b), opt-in per job: `sandbox: true` in the agent file's frontmatter, plus an
   # optional `network:` list of extra domains. Bash and its children may then write only inside the
   # repo (and uv's cache) and reach only pypi + the listed domains; no unsandboxed fallback, and the
@@ -124,6 +130,7 @@ if [ "${OPEN_UNTIL:-0}" -gt "$NOW_EPOCH" ]; then
   exit 75
 fi
 
+[ -z "$ADVISOR" ] && export CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1
 export CBRAIN_JOB="$JOB"
 export CBRAIN_RUN="$JOB-$START-$$"   # scripts/vault_api.py logs its writes under this id
 VAULT_HISTORY="$REPO_ROOT/scripts/vault_history.sh"
@@ -215,7 +222,7 @@ META="$(printf '%s' "$OUT" | jq -c '{is_error, subtype, terminal_reason,
   cost_usd: .total_cost_usd, duration_ms, num_turns,
   permission_denials: ((.permission_denials // []) | length),
   api_error_status, error: ((.errors // [])[0]), startup_failure_reason,
-  models: ((.modelUsage // {}) | keys), session_id,
+  models: ((.modelUsage // {}) | keys), cost_by_model: ((.modelUsage // {}) | map_values(.costUSD)), session_id,
   duration_api_ms, ttft_ms,
   tokens: (if .usage then {in: .usage.input_tokens, out: .usage.output_tokens,
            cache_read: .usage.cache_read_input_tokens, cache_write: .usage.cache_creation_input_tokens,
@@ -226,10 +233,12 @@ META="$(printf '%s' "$OUT" | jq -c '{is_error, subtype, terminal_reason,
 jq -cn --arg ts "$START" --arg job "$JOB" --arg sha "$GIT_SHA" --argjson rc "$RC" \
   --argjson handoff "$handoff_present" --arg budget "$BUDGET" --argjson meta "$META" --argjson auth "$auth_failed" \
   --argjson files "${FILES_WRITTEN:-0}" --arg effort "${EFFORT:-}" --arg addendum "$ADDENDUM" --arg domain "${DOMAIN:-}" \
+  --arg advisor "${ADVISOR:-}" \
   '{ts: $ts, job: $job, git_sha: $sha, exit_code: $rc, handoff_present: $handoff, auth_failed: $auth,
     budget_usd: (if $budget == "" then null else ($budget | tonumber) end), files_written: $files,
     effort: (if $effort == "" then null else $effort end), addendum: (if $addendum == "" then null else $addendum end),
-    domain: (if $domain == "" then null else $domain end)} + $meta' \
+    domain: (if $domain == "" then null else $domain end),
+    advisor: (if $advisor == "" then null else $advisor end)} + $meta' \
   >> "$LEDGER_DIR/$JOB.jsonl"
 
 # Login expiry warning: Claude Code 2.1.318+ reports the sign-in's end in the JSON result. Under 7 days

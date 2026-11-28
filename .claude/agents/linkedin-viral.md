@@ -6,6 +6,8 @@ extends: content
 # Runaway guard, not a target. Initial value is a guess; replace with ledger p95 x 1.5
 # once output/.runs/_ledger/linkedin-viral.jsonl holds >= 6 runs.
 budget_usd: 15
+# Advisor pilot 2026-11-28 (CHANGE_LOG.md): the executor may consult Fable at decision points.
+advisor: fable
 # Hook-enforced (.claude/hooks/write-boundary.sh): Write/Edit only inside these, nothing else.
 write_scopes:
   - "output/linkedin/latest.md"

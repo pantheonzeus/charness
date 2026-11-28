@@ -17,14 +17,14 @@ and is used both as a chat subagent (Agent tool) and headless. A job may declare
 it then inherits the domain's model, effort and categories when it doesn't set them itself, and
 run_agent.sh appends the domain's body to its system prompt. One level deep: a domain never extends.
 Never inherited, always explicit per file: write_scopes, budget_usd, sandbox, code_mode,
-untrusted_ingest and the registry keys. A category belongs to at most one domain.
+untrusted_ingest, advisor and the registry keys. A category belongs to at most one domain.
 
   python3 scripts/agent_registry.py check                every entry complete; exit 1 otherwise (scripts/check.sh)
   python3 scripts/agent_registry.py budgets              cost per run from the ledger vs each job's budget_usd
   python3 scripts/agent_registry.py get <agent> <key>    one resolved key (extends applied); empty if unset
   python3 scripts/agent_registry.py body <agent>         the text below an agent file's frontmatter
 
-budgets: runs on the job's pinned model only (a model change resets the history). Suggested cap =
+budgets: runs on the job's pinned model and current advisor only (a model or advisor change resets the history). Suggested cap =
 p95 x 1.5, never below the largest past run + 25 % or $1, rounded up to $0.50; shown once a job
 has >= 6 runs. It reports and changes nothing: a cap the principal set stays theirs.
 Stdlib only.
@@ -147,7 +147,8 @@ def budgets():
                 except ValueError:
                     continue
         cost = sorted(r["cost_usd"] for r in rows
-                      if isinstance(r.get("cost_usd"), (int, float)) and r["cost_usd"] > 0 and e.get("model") in (r.get("models") or []))
+                      if isinstance(r.get("cost_usd"), (int, float)) and r["cost_usd"] > 0 and e.get("model") in (r.get("models") or [])
+                      and r.get("advisor") == e.get("advisor"))
         if len(cost) < MIN_RUNS:
             print(f"{job:22} {len(cost):>4} {'':>6} {'':>6} {e.get('budget_usd', '?'):>6} {'(< 6 runs)':>8}")
             continue
