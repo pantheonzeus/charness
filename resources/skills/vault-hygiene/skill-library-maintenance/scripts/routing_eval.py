@@ -15,7 +15,7 @@ Prints per-miss lines, then `train=<a>/<n> heldout=<b>/<m> index_chars=<c>` as t
 One headless call per run (all prompts batched). Runs from a temp dir with no tools, so project
 hooks and CLAUDE.md never reach the dispatcher.
 """
-import argparse, csv, datetime, json, pathlib, re, subprocess, sys, tempfile
+import argparse, csv, datetime, json, os, pathlib, re, subprocess, sys, tempfile
 
 SKILLS = pathlib.Path(__file__).resolve().parents[3]
 ap = argparse.ArgumentParser()
@@ -48,7 +48,8 @@ with tempfile.TemporaryDirectory() as tmp:
     out = subprocess.run(
         ["claude", "-p", "--setting-sources", "user", "--tools", "", "--no-session-persistence",
          "--model", a.model],
-        input=prompt, capture_output=True, text=True, cwd=tmp, timeout=600)
+        input=prompt, capture_output=True, text=True, cwd=tmp, timeout=600,
+        env={**os.environ, "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"})   # an eval: no user-level advisor
 m = re.search(r"\{.*\}", out.stdout, re.S)
 if not m:
     sys.exit(f"no JSON in dispatcher output:\n{out.stdout[:500]}\n{out.stderr[:500]}")

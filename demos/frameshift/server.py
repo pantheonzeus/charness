@@ -80,7 +80,7 @@ async def claude_json(system, prompt, schema, model, log):
     cmd = ["claude", "-p", prompt, "--tools", "", "--setting-sources", "", "--no-session-persistence",
            "--system-prompt", system, "--output-format", "json", "--model", model, "--json-schema", json.dumps(schema)]
     t = time.time()
-    proc = await asyncio.create_subprocess_exec(*cmd, cwd=CLI_CWD, env=CLI_ENV, stdout=asyncio.subprocess.PIPE,
+    proc = await asyncio.create_subprocess_exec(*cmd, cwd=CLI_CWD, env={**CLI_ENV, "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"},   # no silent advisor in either arm stdout=asyncio.subprocess.PIPE,
                                                 stderr=asyncio.subprocess.PIPE)
     try:
         out, err = await asyncio.wait_for(proc.communicate(), timeout=180)

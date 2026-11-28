@@ -43,4 +43,5 @@ fi
 
 echo "[$(date '+%F %T')] linkedin-scoring-calibration: starting headless run for $DATE"
 cd "$REPO_ROOT"
+export CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1   # headless runs opt in to an advisor via run_agent.sh only
 exec claude -p "$PROMPT" --dangerously-skip-permissions

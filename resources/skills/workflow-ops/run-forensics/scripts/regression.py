@@ -141,7 +141,8 @@ def run_probe(p, model, dry, effort=None, add=None):
         print("would run:", " ".join(cmd[:3]), "…", " ".join(cmd[4:]))
         return None
     started = time.time()
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO, env=CLI_ENV, stdin=subprocess.DEVNULL, timeout=900)
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO, env={**CLI_ENV, "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"},   # as run_agent.sh: jobs run without the advisor
+                       stdin=subprocess.DEVNULL, timeout=900)
     try:
         out = json.loads(r.stdout)
     except ValueError:

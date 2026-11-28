@@ -136,6 +136,7 @@ def judge(date, ids, path):
     prompt = PROMPT.format(rules="\n".join(f"- {k}: {v}" for k, v in RULES.items()), items=json.dumps(payload, indent=1))
     claude = shutil.which("claude") or str(Path.home() / ".local" / "bin" / "claude")   # launchd has no ~/.local/bin
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+    env["CLAUDE_CODE_DISABLE_ADVISOR_TOOL"] = "1"   # one-shot judging: no user-level advisor
     r = subprocess.run([claude, "-p", "--model", MODEL, "--output-format", "json", "--tools", "", "--setting-sources",
                         "user", "--strict-mcp-config", "--no-session-persistence"], input=prompt, capture_output=True,
                        text=True, timeout=900, cwd=tempfile.gettempdir(), env=env)
