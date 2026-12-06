@@ -537,9 +537,84 @@ def ingest_post(xlsx_path, date_str, slug, posts_dir):
           f"viral-metrics.tsv with this post.")
 
 
+URL_ID_RE = re.compile(r"(?:share|ugcPost|activity)-(\d{15,})")
+
+
+def activity_id(url):
+    m = URL_ID_RE.search(url)
+    return m.group(1) if m else None
+
+
+def top_posts(sheets):
+    """Parse the aggregate export's TOP POSTS sheet: two independently ranked
+    lists side by side (Post URL | Publish Date | Engagements, then
+    Post URL | Publish Date | Impressions). Returns {url: {date, engagements,
+    impressions}} with window counts. The two lists differ in length, so rows
+    pair by URL, never by position (references/axes-and-intake.md)."""
+    out = {}
+    for rows in sheets.values():
+        hdr = next((i for i, r in enumerate(rows)
+                    if sum(norm(c) == "post url" for c in r) == 2), None)
+        if hdr is None:
+            continue
+        h = [norm(c) for c in rows[hdr]]
+        url_cols = [i for i, c in enumerate(h) if c == "post url"]
+        for row in rows[hdr + 1:]:
+            for uc in url_cols:
+                if uc + 2 >= len(row) or not row[uc]:
+                    continue
+                metric = h[uc + 2]
+                rec = out.setdefault(str(row[uc]).strip(), {"date": row[uc + 1]})
+                rec[metric] = num(row[uc + 2])
+    return out
+
+
+def note_index(posts_dir):
+    """{activity_id: (filename, has_performance_table)} from note frontmatter url:."""
+    idx = {}
+    if not os.path.isdir(posts_dir):
+        return idx
+    for fn in os.listdir(posts_dir):
+        if not fn.endswith(".md"):
+            continue
+        with open(os.path.join(posts_dir, fn), encoding="utf-8") as f:
+            text = f.read()
+        m = re.search(r"^url:\s*(\S+)", text, flags=re.MULTILINE)
+        aid = activity_id(m.group(1)) if m else None
+        if aid:
+            idx[aid] = (fn, bool(PERF_TABLE_RE.search(text)))
+    return idx
+
+
+def coverage(xlsx_path, posts_dir):
+    """Loop-integrity gate, mechanical half (read-only): per-post window counts
+    from TOP POSTS, a sum check against the window totals, and which posts
+    have a vault note / a ## Performance table. Writes nothing."""
+    sheets = load_cells(xlsx_path)
+    fields = find_scalar_labels(sheets)
+    tp = top_posts(sheets)
+    idx = note_index(posts_dir)
+    print(f"{'publish':10s} {'impr':>6s} {'eng':>4s}  note / performance  url-id")
+    for url, r in sorted(tp.items(), key=lambda kv: -(kv[1].get("impressions") or 0)):
+        aid = activity_id(url) or "?"
+        note = idx.get(aid)
+        state = (f"{note[0]} / {'yes' if note[1] else 'NO'}") if note else "NO NOTE"
+        impr = r.get("impressions")
+        eng = r.get("engagements")
+        print(f"{str(r.get('date')):10s} {'' if impr is None else int(impr):>6} "
+              f"{'' if eng is None else int(eng):>4}  {state}  {aid}")
+    for metric in ("impressions", "engagements"):
+        s = sum(r.get(metric) or 0 for r in tp.values())
+        total = fields.get(metric)
+        verdict = "OK" if total is not None and abs(s - total) < 0.5 else "MISMATCH: per-post counts are not window counts"
+        print(f"sum check {metric}: posts {s:g} vs window total {total} -> {verdict}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--inspect", metavar="FILE")
+    ap.add_argument("--coverage", metavar="FILE",
+                    help="aggregate export: per-post window counts + vault-note coverage (read-only)")
     ap.add_argument("--account", metavar="FILE")
     ap.add_argument("--week-start", type=lambda s: date.fromisoformat(s))
     ap.add_argument("--week-end", type=lambda s: date.fromisoformat(s))
@@ -552,6 +627,8 @@ def main():
 
     if args.inspect:
         inspect(args.inspect)
+    elif args.coverage:
+        coverage(args.coverage, args.posts_dir)
     elif args.account:
         if not (args.week_start and args.week_end):
             sys.exit("error: --account requires --week-start and --week-end (YYYY-MM-DD)")

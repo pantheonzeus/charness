@@ -31,7 +31,8 @@ TYPES = {"report": "Report", "plans": "Plan", "research": "Research", "campaign"
          "briefings": "Briefing", "estimate": "Report", "decision": "Report", "diagram": "Report"}
 
 # Same rule as server.py: strip API credentials so the CLI uses the claude.ai subscription login.
-CLI_ENV = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+CLI_ENV = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")} \
+          | {"CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"}   # one-shot ranking: no advisor
 
 router = APIRouter()
 _lock = threading.Lock()

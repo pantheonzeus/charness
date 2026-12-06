@@ -165,6 +165,10 @@ def main():
             arrow = "^" if d > 0 else ("v" if d < 0 else "=")
             print(f"  {label:28s}  latest={latest}  wow={d:+} {arrow}")
 
+    print("\nNote: account demographics are the standing audience, not the window's viewers "
+          "(references/axes-and-intake.md, 2026-11-27), so buyer_axis here moves only with "
+          "engagement rate. Audience readings come from single-post exports.")
+
     if len(rows) < 4:
         print(f"\nNote: n={len(rows)} weeks in corpus -- trend is directional only, "
               f"not yet statistically meaningful (same small-n posture as the "

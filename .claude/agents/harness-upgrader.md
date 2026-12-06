@@ -4,8 +4,11 @@ description: Builds one harness upgrade the principal approved in the console, o
 # Domain (scripts/agent_registry.py): model, effort and skill categories come from it, and its rules are appended to this prompt.
 extends: technology
 # Runaway guard per run (one run = until done or the next pause), not a target.
-# Ledger-set 2026-11-09 (scripts/agent_registry.py budgets).
-budget_usd: 3.5
+# Ledger-set 2026-11-09 (scripts/agent_registry.py budgets). Raised 3.5 → 6 on 2026-11-28 for the
+# advisor pilot: Fable consults count against this cap (~2.1x the executor alone, Anthropic's coding runs).
+budget_usd: 6
+# Advisor pilot 2026-11-28 (CHANGE_LOG.md): the executor may consult Fable at decision points.
+advisor: fable
 # Hook-enforced (.claude/hooks/write-boundary.sh): Write/Edit only inside these, nothing else.
 # Code changes land only in the worktree, never in the main checkout.
 write_scopes:

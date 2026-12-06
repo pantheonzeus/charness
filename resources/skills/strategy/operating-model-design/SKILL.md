@@ -8,10 +8,10 @@ triggers: [operating model design, org design, governance, capability model, dec
 tags: [strategy, consulting, operating-model-and-execution]
 related: ["[[transformation-roadmap]]", "[[initiative-prioritizer]]"]
 status: active
-version: 1
+version: 2
 created: 2026-07-26
-updated: 2026-07-26
-# imported verbatim (body unchanged) from aapersh/strategy-skills-for-claude, skills/04-operating-model-and-execution/operating-model-design.md — original frontmatter used name: "operating-model-design" (slug-as-name convention); description preserved above.
+updated: 2026-12-05
+# imported verbatim (body unchanged except the dated "House additions" section appended 2026-12-05) from aapersh/strategy-skills-for-claude, skills/04-operating-model-and-execution/operating-model-design.md — original frontmatter used name: "operating-model-design" (slug-as-name convention); description preserved above.
 ---
 
 # Operating Model Design
@@ -69,3 +69,9 @@ Start with the strategy and required capabilities. Then design decision rights, 
 - Make decision rights explicit.
 - Include governance and metrics, not only org boxes.
 - Show transition risks and sequencing.
+
+## House additions (2026-12-05) — critical roles before org boxes
+Checked against McKinsey's articles, read through mirrors (verdicts and how each was read: `strategy/leverage-focus/references/evidence.md`).
+- **Name the value-critical roles.** For each of the strategy's top value drivers, name the role that moves it and the money it moves (McKinsey's talent-to-value method, Barriere, Owens, Pobereskin 2018). Expect a few dozen such roles, mostly two or more layers below the CEO, not the top team. McKinsey reports that 20–30% of incumbents in critical roles are typically not well matched; check fit role by role.
+- **Pay a premium only where output is measurable.** Output spread grows with job complexity (output SD ≈ 19% / 32% / 48% of mean for low / medium / high complexity, Hunter, Schmidt, Judiesch 1990), and performance in many fields is heavy-tailed (O'Boyle & Aguinis 2012). Justify a premium when the role's output can be measured and the best incumbent already produces about 2x the median; otherwise it is a bet, priced as one.
+- **Never quote** "5% of roles create 95% of value" or "top performers are 9x more productive" as findings. The first has no published sample; McKinsey's "800 percent" sentence carries no citation, and the study beside it supports 400%.

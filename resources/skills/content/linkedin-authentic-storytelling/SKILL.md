@@ -9,9 +9,9 @@ tags: [content, linkedin, storytelling, personal-brand, ssi, social-selling, icp
 related: ["[[communication-architecture]]", "[[audience-of-one-report]]", "[[linkedin-viral-scheduler]]", "[[linkedin-comment-engagement]]", "[[linkedin-repost-evaluator]]", "[[notebooklm]]"]
 references: [references/icp-positioning.md, references/ladder-joints.md, "../../workflow-ops/linkedin-viral-scheduler/references/engagement-learnings.md", "../../workflow-ops/linkedin-viral-scheduler/references/ranking-model-2026.md"]
 status: active
-version: 10
+version: 11
 created: 2026-07-09
-updated: 2026-11-21
+updated: 2026-11-27
 vault_writes: ["cbrain/projects/*", "cbrain/notes/[0-9]*"]
 ---
 
@@ -41,6 +41,9 @@ Route by intent: *writing a post →* §0–2 · *scoring/planning for SSI →* 
 - **Primary-source + live-trigger pattern (Register B):** when a live news event (a funding call, a regulation, a ruling) intersects a pillar, pull a NotebookLM-loaded primary source (see [[notebooklm]]) that already diagnosed the underlying problem — an EU report, a whitepaper — and query it for the report's own numbers. The sharpest take is usually *the announcement doesn't fix what the source already measured*. A real vault moment still anchors the hook (Rule 1/2) — this sources the data spine, not the story. Worked example: `output/linkedin/battery-booster-sovereignty-2026-07-29.md` (Draghi competitiveness report + the EU's Battery Booster Facility call).
 - **The moment must map to a positioning pillar and be legible to the ICP** — a decision / scale / risk / governance moment a Group CTO or board member would recognise as *their* kind of problem. Abstract client, programme, and defense/GovTech specifics (confidentiality is absolute).
 - **Calibrate the vulnerability:** the stakes and the lesson are real; the exposure is *what I got wrong and what it taught me*, not oversharing. Keep the business lens visible — the story should still show how you think about value, product, and tech.
+- **Two checks before drafting (added 2026-11-27, weekly review W48).** Both read what already went out: `output/linkedin/*.md` drafts and `cbrain/notes/LinkedIn-Posts/` notes, last 60 days.
+  - **Moment reuse.** Grep for the moment's date and its key noun (e.g. `29 Oct|October 29`, `send`). A moment that already opened a published post is spent: pick another, or write a sequel that says so in its first line ("Last week I wrote about…"). The 29 October send-gate refusal opened the 20 Nov and the 25 Nov posts, and the second telling reached 316 people against 1,854 for the first.
+  - **Cadence.** Count posts shipped in the last 7 days, the off-scheduler ones included. At two or more, warn once, with the stakes: two weeks of four to five posts a week gave the account its two lowest engagement rates on record (0.71% and 0.45%), and daily reach fell while posting daily (n = 2 weeks, a bet, not a measured cause). Then draft if the principal still wants the post. The scheduler's one substantive + one light per week stays the default.
 
 ### 2. Build the Post (Hook → Arc → Human Formatting → Photo)
 

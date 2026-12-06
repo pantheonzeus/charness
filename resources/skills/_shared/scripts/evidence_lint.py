@@ -9,8 +9,14 @@ Reads every Markdown table in an EVIDENCE.md that has a claim column, and counts
 Tables without a claim column (source lists, gate lists) are ignored; struck-through (~~retired~~)
 claims are skipped.
 
-Usage: python3 evidence_lint.py EVIDENCE.md [--quiet]
+Usage: python3 evidence_lint.py EVIDENCE.md [--quiet] [--deliverable REPORT.md]
 Last line: `claims=<n> uncited=<a> assumed=<b> untagged=<c> blockers=<a+b+c>`. Exit 0 iff blockers == 0.
+
+--deliverable (numbers check, added 2026-11-29): every number in the report's ```metrics blocks must
+appear in the claim cell of an EVIDENCE.md row whose `Check` column says `read at source`, and in no
+row whose `Check` says `not confirmed`. A search summary ("parent-verified", "snippet") does not back a
+headline number. The last line then adds `metrics=<m> unbacked=<k>`, and k counts toward blockers.
+Without the flag, output and exit code are unchanged. Numbers elsewhere in the report are not checked.
 """
 import re, sys
 
@@ -73,11 +79,76 @@ def lint(text):
     return claims, uncited, assumed, untagged, issues
 
 
+NUM = re.compile(r"\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)*")
+
+
+def check_rows(text):
+    """(label, claim cell) for every table row that has a `Check` column."""
+    rows, header = [], None
+    for line in text.splitlines():
+        if not line.lstrip().startswith("|"):
+            header = None
+            continue
+        row = cells(line)
+        if all(re.fullmatch(r":?-{2,}:?", c) for c in row if c):
+            continue
+        if header is None:
+            header = row
+            continue
+        ki = next((i for i, h in enumerate(header) if h.strip("* ").lower() == "check"), None)
+        ci = next((i for i, h in enumerate(header) if CLAIM.search(h)), None)
+        if ki is None or ci is None or max(ki, ci) >= len(row) or row[ci].startswith("~~"):
+            continue
+        rows.append((row[ki].lower(), row[ci]))
+    return rows
+
+
+def has_num(tok, text):
+    norm = lambda x: x.replace(",", "")
+    return re.search(r"(?<![\d.])" + re.escape(norm(tok)) + r"(?![\d]|[.,]\d)", norm(text)) is not None
+
+
+def metrics_check(evidence, report):
+    """Numbers in the report's ```metrics blocks that no `read at source` row backs, or that a `not confirmed` row carries."""
+    import json
+    rows = check_rows(evidence)
+    backed = [c for k, c in rows if "read at source" in k and "not confirmed" not in k]
+    refuted = [c for k, c in rows if "not confirmed" in k]
+    n, issues = 0, []
+    for block in re.findall(r"```metrics\s*\n(.*?)```", report, re.S):
+        try:
+            items = json.loads(block)
+        except ValueError:
+            issues.append("METRICS  block is not valid JSON")
+            continue
+        if isinstance(items, dict):   # page.py also renders {"items": [...], "confidence": ...}
+            items = items.get("items")
+        for it in items if isinstance(items, list) else []:
+            if not isinstance(it, dict):
+                continue
+            label, value = str(it.get("label", "")), str(it.get("value", ""))
+            for tok in NUM.findall(value):
+                n += 1
+                if any(has_num(tok, c) for c in refuted):
+                    issues.append(f"REFUTED  metric '{label[:50]}': {tok} sits in a 'not confirmed' row")
+                elif not any(has_num(tok, c) for c in backed):
+                    issues.append(f"UNBACKED metric '{label[:50]}': {tok} has no 'read at source' row")
+    return n, issues
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    c, u, a, t, issues = lint(open(sys.argv[1], encoding="utf-8").read())
+    text = open(sys.argv[1], encoding="utf-8").read()
+    c, u, a, t, issues = lint(text)
+    tail, k = "", 0
+    if "--deliverable" in sys.argv:
+        report = open(sys.argv[sys.argv.index("--deliverable") + 1], encoding="utf-8").read()
+        m, extra = metrics_check(text, report)
+        k = len(extra)
+        issues += extra
+        tail = f" metrics={m} unbacked={k}"
     if "--quiet" not in sys.argv:
         print("\n".join(issues))
-    print(f"claims={c} uncited={u} assumed={a} untagged={t} blockers={u + a + t}")
-    sys.exit(0 if u + a + t == 0 else 1)
+    print(f"claims={c} uncited={u} assumed={a} untagged={t} blockers={u + a + t + k}{tail}")
+    sys.exit(0 if u + a + t + k == 0 else 1)

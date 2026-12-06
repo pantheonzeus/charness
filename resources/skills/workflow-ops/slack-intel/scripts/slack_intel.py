@@ -109,7 +109,8 @@ def fetch(channels, limit, state):
     r = subprocess.run(["claude", "-p", "--model", FETCH_MODEL, "--output-format", "json", "--setting-sources", "user",
                         "--no-session-persistence", "--allowedTools", *READ_TOOLS, "--disallowedTools", *NO_TOOLS],
                        input=FETCH_PROMPT.format(channels="\n".join(lines)), capture_output=True, text=True,
-                       timeout=600, cwd=tempfile.gettempdir(), env=CLI_ENV)
+                       timeout=600, cwd=tempfile.gettempdir(),
+                       env={**CLI_ENV, "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"})   # one-shot fetch: no user-level advisor
     ledger("slack-fetch", r.stdout, r.returncode, started)
     try:
         text = json.loads(r.stdout)["result"]

@@ -124,6 +124,9 @@ for _h in filter(None, os.environ.get("CBRAIN_REMOTE_HOSTS", "").split(",")):
 
 # Strip API credentials so the CLI falls back to the claude.ai subscription login.
 CLI_ENV = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+# One-shot helper calls (voice ack, Jarvis sorting, idea Q&A) skip the user-level advisor default:
+# single-turn work gains nothing from it and pays its tokens and latency. The console chat keeps it.
+HELPER_ENV = {**CLI_ENV, "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"}
 CONVERSATION_LOG = STATE / "conversation.log"
 STALL_LOG = STATE / "loop-stalls.log"
 
@@ -157,7 +160,7 @@ async def _start_task_watcher():
     presence.hotkey_listeners.append(lambda down, cancel: HOTKEYS.put((down, cancel)))
     threading.Thread(target=_hotkey_worker, daemon=True).start()
     presence.start()
-    jarvis.attach(broadcast=broadcast, room_filter=room_filter, port=PORT, env=CLI_ENV, consoles=lambda: len(CONSOLES),
+    jarvis.attach(broadcast=broadcast, room_filter=room_filter, port=PORT, env=HELPER_ENV, consoles=lambda: len(CONSOLES),
                   busy=lambda: capture.stream is not None   # the mic is open (a take or the follow-up window): no knock into it
                   or any(c["conv"] and (c["conv"].pending or c["conv"].busy or not c["conv"].tts.empty()) for c in CONSOLES),
                   focus=focus_item, tell=tell, autostage=autostage)
@@ -865,7 +868,7 @@ class Conversation:
         self.directives = Directives()
         self.tone = "calm"        # how the next sentences are said ([[tone: …]], voice.TONES)
         self.tts = asyncio.Queue()
-        self.fg = foreground.Foreground(CLI_ENV)
+        self.fg = foreground.Foreground(HELPER_ENV)
         self.acked = -1           # the turn the foreground voice already acknowledged
         self.said = -1            # the turn whose main reply has started to be said
         self.proc, self.tasks = None, []
@@ -1558,7 +1561,7 @@ async def idea_ask(iid: str, request: Request):
                                "--no-session-persistence", "--allowedTools", "Read", "Grep", "Glob", "WebSearch",
                                "--disallowedTools", "Bash", "Write", "Edit", "WebFetch"],
                               input=IDEA_ASK.format(path=it["path"], q=q), capture_output=True, text=True,
-                              timeout=240, cwd=REPO, env=CLI_ENV)
+                              timeout=240, cwd=REPO, env=HELPER_ENV)
     try:
         r = await asyncio.to_thread(run)
         answer = json.loads(r.stdout)["result"].strip()

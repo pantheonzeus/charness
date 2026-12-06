@@ -8,6 +8,8 @@
 4. Appends one row to the results TSV and compares with the previous row:
    RATCHET=HOLD     no category grew and recall PASS
    RATCHET=REGRESS  any category grew, or recall FAIL — the lines above say which
+5. Prints the ingest sweep and the contradicts lint (contradicts_lint.py). Both are informational:
+   they never move the verdict or the TSV columns.
 
 Why no auto-fix: the only add-only fix (adding `aliases:` to the target note) makes link_audit
 count a link as resolved, but Obsidian's docs do not confirm a raw [[Alias]] resolves — that
@@ -84,6 +86,13 @@ try:
     print(sweep.stdout.strip())
 except (OSError, subprocess.SubprocessError) as e:
     print(f"ingest sweep failed: {e}")
+# Contradicts lint (contradicts_lint.py): a Contradicts callout must rest on a source, not on a not-found.
+# Informational, like the ingest sweep: it never moves the verdict or the TSV columns.
+try:
+    cl = subprocess.run([sys.executable, str(HERE / "contradicts_lint.py")], capture_output=True, text=True, timeout=120)
+    print(cl.stdout.strip())
+except (OSError, subprocess.SubprocessError) as e:
+    print(f"contradicts lint failed: {e}")
 verdict = "REGRESS" if grew or not recall_ok else "HOLD"
 print(f"RATCHET={verdict}")
 sys.exit(0 if verdict == "HOLD" else 1)
