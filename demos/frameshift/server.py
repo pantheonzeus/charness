@@ -33,7 +33,8 @@ RUNS = REPO / "output" / ".frameshift"      # git-ignored
 # Run the CLI outside the repo so it doesn't pick up CLAUDE.md and the harness: the proposer
 # should know only what each prompt hands it.
 CLI_CWD = Path(tempfile.gettempdir()) / "frameshift-cwd"
-CLI_ENV = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+CLI_ENV = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")} \
+          | {"CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"}   # no silent advisor in either arm
 ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 OPERATORS = ["change the unit", "invert the outcome", "import a lens", "cross distant variables", "switch school of thought"]
 
@@ -80,7 +81,7 @@ async def claude_json(system, prompt, schema, model, log):
     cmd = ["claude", "-p", prompt, "--tools", "", "--setting-sources", "", "--no-session-persistence",
            "--system-prompt", system, "--output-format", "json", "--model", model, "--json-schema", json.dumps(schema)]
     t = time.time()
-    proc = await asyncio.create_subprocess_exec(*cmd, cwd=CLI_CWD, env={**CLI_ENV, "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"},   # no silent advisor in either arm stdout=asyncio.subprocess.PIPE,
+    proc = await asyncio.create_subprocess_exec(*cmd, cwd=CLI_CWD, env=CLI_ENV, stdout=asyncio.subprocess.PIPE,
                                                 stderr=asyncio.subprocess.PIPE)
     try:
         out, err = await asyncio.wait_for(proc.communicate(), timeout=180)

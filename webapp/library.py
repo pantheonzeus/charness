@@ -31,7 +31,8 @@ TYPES = {"report": "Report", "plans": "Plan", "research": "Research", "campaign"
          "briefings": "Briefing", "estimate": "Report", "decision": "Report", "diagram": "Report"}
 
 # Same rule as server.py: strip API credentials so the CLI uses the claude.ai subscription login.
-CLI_ENV = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+CLI_ENV = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")} \
+          | {"CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"}   # one-shot ranking: no advisor
 
 router = APIRouter()
 _lock = threading.Lock()
@@ -163,8 +164,7 @@ def ask(q: str):
         r = subprocess.run(["claude", "-p", "--model", ASK_MODEL, "--output-format", "json", "--tools", "",
                             "--setting-sources", "user", "--strict-mcp-config", "--no-session-persistence"],
                            input=ASK_PROMPT.format(q=q, cat=cat), capture_output=True, text=True,
-                           timeout=120, cwd=tempfile.gettempdir(),
-                           env={**CLI_ENV, "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"})   # one-shot ranking: no advisor
+                           timeout=120, cwd=tempfile.gettempdir(), env=CLI_ENV)
         out = json.loads(r.stdout)["result"]
         hits = last_json(out)["hits"]
     except (subprocess.TimeoutExpired, ValueError, KeyError, AttributeError, TypeError) as e:

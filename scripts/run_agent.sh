@@ -55,7 +55,7 @@ if [ -f "$AGENT_FILE" ]; then
   # (Anthropic, Prompting Claude Sonnet 5.5 / Opus 5.5), so each job pins it next to its pinned model.
   EFFORT="$(/usr/bin/python3 "$REGISTRY" get "$JOB" effort 2>/dev/null | tr -cd 'a-z')"
   [ -n "$EFFORT" ] && AGENT_ARGS+=(--effort "$EFFORT")
-  ADVISOR="$(sed -n 's/^advisor:[[:space:]]*\([a-z0-9.-]*\).*/\1/p' "$AGENT_FILE" | head -1)"
+  ADVISOR="$(/usr/bin/python3 "$REGISTRY" get "$JOB" advisor 2>/dev/null)"
   [ -n "$ADVISOR" ] && AGENT_ARGS+=(--advisor "$ADVISOR")
   # Bash sandbox (G4b), opt-in per job: `sandbox: true` in the agent file's frontmatter, plus an
   # optional `network:` list of extra domains. Bash and its children may then write only inside the
@@ -130,7 +130,7 @@ if [ "${OPEN_UNTIL:-0}" -gt "$NOW_EPOCH" ]; then
   exit 75
 fi
 
-[ -z "$ADVISOR" ] && export CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1
+if [ -n "$ADVISOR" ]; then unset CLAUDE_CODE_DISABLE_ADVISOR_TOOL; else export CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1; fi
 export CBRAIN_JOB="$JOB"
 export CBRAIN_RUN="$JOB-$START-$$"   # scripts/vault_api.py logs its writes under this id
 VAULT_HISTORY="$REPO_ROOT/scripts/vault_history.sh"
