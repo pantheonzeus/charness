@@ -9,10 +9,10 @@ tags: [strategy, consulting, diagnosis-and-framing]
 related: ["[[situation-assessment]]", "[[assumption-audit]]"]
 modules: [evidence-backed-answering]
 status: active
-version: 1
+version: 2
 created: 2026-07-26
-updated: 2026-07-26
-# imported verbatim (body unchanged) from aapersh/strategy-skills-for-claude, skills/01-diagnosis-and-framing/growth-barriers.md — original frontmatter used name: "growth-barriers" (slug-as-name convention); description preserved above.
+updated: 2026-12-05
+# imported verbatim (body unchanged except the dated "House additions" section appended 2026-12-05) from aapersh/strategy-skills-for-claude, skills/01-diagnosis-and-framing/growth-barriers.md — original frontmatter used name: "growth-barriers" (slug-as-name convention); description preserved above.
 ---
 
 # Growth Barriers
@@ -70,3 +70,11 @@ Build a growth driver tree, quantify where momentum breaks, and isolate the cons
 - Identify one or two binding constraints, not a long issue list.
 - Use evidence to separate cause from symptom.
 - Link every action to the diagnosed constraint.
+
+## House additions (2026-12-05) — make the constraint falsifiable
+Verdicts and sources: `strategy/leverage-focus/references/evidence.md`.
+- **Test the constraint by structure.** In a flow (stages in sequence, capacity-limited), a driver is binding only if a gain there moves the outcome *and* a gain elsewhere moves it by about nothing; test both halves. In a multiplicative growth equation (traffic × conversion × price × retention) every factor has equal leverage, so no factor is binding by arithmetic: name the one whose gain is cheapest and most credible, and say it is a choice. Write the test next to the Binding Constraint.
+- **Then Goldratt's five focusing steps** (The Goal, 1984): identify → exploit (more from it, no new spend) → subordinate everything else to it → elevate (invest) → repeat, because the constraint moves once relieved. The evidence base is mostly manufacturing and published successes (Mabin & Balderstone 2003); in demand-limited businesses say when the constraint is demand, or two things at once.
+- **Define funnel stages before benchmarking.** A close rate on raw leads and a win rate on qualified opportunities differ; an average new-logo win rate is about 19–21% (Ebsta × Pavilion 2025; Bridge Group), so ~20% is not "poor".
+- **Levers interact.** More leads tends to lower the close rate; a higher price tends to lower the win rate. Show the knock-on per lever; never multiply lever gains as if independent.
+- **Pricing as a lever.** On an average S&P 1500 income statement, a 1% price rise at stable volume lifts operating profit by about 8%, roughly three times the effect of 1% more volume (Marn, Roegner, Zawada, McKinsey 2003). It is a large-company average, not evidence that any given firm undercharges.

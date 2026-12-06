@@ -8,10 +8,10 @@ triggers: [portfolio review, product portfolio, market portfolio, initiative por
 tags: [strategy, consulting, strategic-choice-and-economics]
 related: ["[[business-case-builder]]", "[[initiative-prioritizer]]", "[[strategic-options]]"]
 status: active
-version: 1
+version: 2
 created: 2026-07-26
-updated: 2026-07-26
-# imported verbatim (body unchanged) from aapersh/strategy-skills-for-claude, skills/03-strategic-choice-and-economics/portfolio-review.md — original frontmatter used name: "portfolio-review" (slug-as-name convention); description preserved above.
+updated: 2026-12-05
+# imported verbatim (body unchanged except the dated "House additions" section appended 2026-12-05) from aapersh/strategy-skills-for-claude, skills/03-strategic-choice-and-economics/portfolio-review.md — original frontmatter used name: "portfolio-review" (slug-as-name convention); description preserved above.
 ---
 
 # Portfolio Review
@@ -67,3 +67,10 @@ Compare portfolio elements on attractiveness, performance, strategic fit, right 
 - Separate performance from attractiveness.
 - Recommend allocation actions.
 - Name the trade-offs created by reallocating resources.
+
+## House additions (2026-12-05) — reallocation evidence
+Checked against McKinsey's articles, read through mirrors (verdicts and how each was read: `strategy/leverage-focus/references/evidence.md`). Quote these forms, not the popular ones.
+- **Measure last year's move first.** Ask what share of capital (or opex) moved between units or projects last year, and from where. McKinsey's survey benchmark: the average company reallocates about **8%** of capital a year, and a third of companies about **1%** (Atsmon 2016).
+- **What reallocation is associated with.** Among 1,616 US companies (1990–2005), the top third of reallocators moved an average of 56% of capital across business units and earned about **30% higher annual total returns to shareholders (TRS)** than the bottom third (Hall, Lovallo, Musters 2012). Reallocating **at least 50% of capex among business units over a decade** is one of the five "big moves" that lift a mid-pack company's odds of reaching the top quintile (Bradley, Hirt, Smit 2018).
+- **Mechanism worth proposing.** Start each unit's next budget about 10% lower and pool the difference centrally; units bid for it with their best case (Atsmon 2016, a recommendation, not a finding).
+- **Limits.** These are correlational, company-level studies of capital across business units in multi-business firms. Reallocation can follow strength rather than cause it, and the figures do not transfer directly to a single-product firm's expense budget. Never write "move 50% and create 50% more value": no source says it.
