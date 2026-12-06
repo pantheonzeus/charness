@@ -1511,3 +1511,55 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Update (2026-11-28):** CLI updated to 2.1.332, and `advisor: fable` now resolves to claude-fable-5-2 ($8/$40 per MTok against $10/$50 for 5.1). The launchd PATH picks the same binary, so the pilot runs on 5.2 from its first run.
 - **Update (2026-11-28, later):** the "Fires on stable" no-op claim no longer holds, for two reasons. (a) The principal set `advisorModel: fable` in user settings for interactive sessions. (b) On CLI 2.1.332 a Sonnet or Haiku main model gets a claude-opus-5-5 advisor by default even with `--setting-sources ""` (debug log, scratch canary). The kill switch is now what keeps every non-pilot job off, and prediction (5) is its live test. Kill switch added to every direct `claude -p` caller outside run_agent.sh: run-forensics `regression.py` (the suite now matches what jobs run) and `judge.py`, `slack_intel.py` fetch, `routing_eval.py`, `linkedin-scoring-calibration/scripts/run.sh`, `demos/frameshift/server.py` (no silent advisor in either arm), and the console's one-shot helpers (commit 666bfef). The console chat and interactive sessions keep the Fable advisor. Refuted if a non-pilot ledger row or a regression probe shows claude-opus-* or claude-fable-* that its own model doesn't explain.
 - **Verdict:** pending. Check after 8 pilot runs per job with `jq 'select(.advisor) | {ts, cost_usd, cost_by_model, subtype}' output/.runs/_ledger/{harness-upgrader,linkedin-viral}.jsonl`.
+
+## 2026-11-29 — deep-topic-build v2: evidence gate before vault writes, labelled verification, report-only mode
+- **Trigger:** the principal: "update the skill", after the neuro-symbolic run (`output/.runs/20261129-neurosymbolic-ai/`). Verify was ticked on 12 search-summary checks and the evidence gate was skipped. A later advisor review found 4 overclaims ("misquote" for a talk-derived figure; "withdrawn" plus a Contradicts callout for scores that were only not found; "cheapest guarantee on the market" with no cost data; "vendors" generalised from one vendor). Two of them had already reached 4 vault notes. Three page reads through the `web-fetch` agent then settled what the searches had not. The run also wrote to the vault on a plain "make a deep research" request (Charter §6 says propose). The skill's `[~]` pause instruction conflicts with auto mode (memory `spine-pause-classifier`).
+- **Touched:** `research/deep-topic-build/SKILL.md` v1 → v2:
+  - mode rule (vault vs report-only);
+  - 3–4 facet children incl. a skeptic for one broad topic;
+  - parent page reads via `web-fetch` when WebFetch is absent, at least a third of the verification budget;
+  - three verification labels;
+  - step 9b evidence gate (register + `evidence_lint.py` blockers=0 + overclaim read) before any vault write;
+  - not-found ≠ contradiction wording rule;
+  - "leave boxes open" replaces `[~]`;
+  - two gotchas.
+
+  `INDEX.md` row synced.
+- **Expected to fix (falsifiable):** over the next 2 deep-topic-build runs:
+  1. the spine shows the evidence-gate box ticked before any vault write, and `evidence_lint.py` prints blockers=0;
+  2. no `[!warning] Contradicts` callout appears without a cited source that states otherwise;
+  3. every number in the report's `metrics` block is backed by a *read at source* row in `EVIDENCE.md` (amended the same day: the 2026-11-29 checkers entry below makes it a lint; *parent-verified* alone did not catch the 58.3% case);
+  4. a request without a vault ask ends with a Proposed vault links list and zero vault writes;
+  5. no `[~]` marks in the spine.
+- **Refuted if:** a later review, the advisor or the principal finds an overclaim that already reached the vault; or a run writes to the vault without a vault ask.
+- **Fires on stable:** every run adds a register table and a lint pass (minutes, no web calls). Runs with a vault ask behave as before plus the gate. Plain "deep research" asks lose the automatic vault write, which is now one yes away.
+- **Preserves:** `scripts/check.sh` all passed. Both routing evals, run before and after the INDEX edit:
+  - `skill_router.py eval` held-out: recall@5 24/31 and quiet-on-none 12/15 both times;
+  - `routing_eval.py` held-out 42/46 both times. Train read 59 then 57, but the same INDEX gives 57–59 across repeat runs (nondeterministic), and the miss count was 10 both times, so the difference is noise.
+- **Matched baseline:** the 2026-10-23 and 2026-11-29 runs (v1), which had no gate box and 4 overclaims found after the fact on 2026-11-29.
+- **Verdict:** pending. Check at the next 2 runs whose spine header names `research/deep-topic-build`.
+
+## 2026-11-29 — Three checkers from the neuro-symbolic research: headline numbers, Contradicts callouts, policy query
+- **Trigger:** the principal: "do the 3 things worth building", after the neuro-symbolic report found that the pattern which works is "the model proposes, a symbolic checker decides", scoped to rules that are already written down. Run state `output/.runs/20261129-harness-checkers/`, with fixtures taken from that day's real failures.
+- **Touched:**
+  - `_shared/scripts/evidence_lint.py`: new `--deliverable` option (metrics numbers need a `read at source` row and no `not confirmed` row);
+  - `_shared/evidence-gate.md`: one bullet;
+  - `vault-hygiene/vault-maintenance/scripts/contradicts_lint.py` (new) and `ratchet.py` (prints its count, informational);
+  - `scripts/policy.py` (new: can-write, can-fetch, matrix over the real hooks on a mirror repo, with a deny canary);
+  - `.claude/hooks/tests/harness-checkers.test.sh` (new, 13 cases; an unknown `job:` name is refused, because the hook would fall back to the repo zones and say ALLOW);
+  - `research/deep-topic-build/SKILL.md` (done-when, step 9b, report step);
+  - `CLAUDE.md` scripts line.
+- **Not done, on purpose:** enforcement was not moved into one declarative policy file. `policy.py` queries the hooks as they are, so nothing that blocks a write or a fetch changed. Consolidating the rules is a separate change the principal can ask for.
+- **Expected to fix (falsifiable):**
+  1. no `deep-topic-build` report ships a `metrics` number that only a search summary backs. Only that skill calls `--deliverable`; `deep-research` does not yet. The 2026-11-29 report's check moved the Harmonic and AI Act figures out of `metrics`, and the original 58.3% fixture fails.
+  2. no new Contradicts callout without a source, or with not-found wording, survives a ratchet week. Live vault on 2026-11-29: 21 callouts, 0 blockers, after fixing a false positive where the source line follows the callout.
+  3. a "can job X write Y?" question gets the hook's own answer in seconds, without a deny logged to the real forensics file.
+- **Refuted if:** a report passes `--deliverable` while a `metrics` number was never opened at source; the contradicts lint flags a properly sourced contradiction, or misses a not-found one; or `policy.py` reports ALLOW where the live hook denies, or the reverse, for the same call.
+- **Fires on stable:**
+  - `evidence_lint.py` without the flag gives identical last lines and exit codes on all 524 existing `EVIDENCE.md` files (snapshot before and after).
+  - The ratchet prints one more line, with verdict and TSV columns unchanged; its test run gave RATCHET=HOLD.
+  - `policy.py` only reads.
+- **Preserves:** `scripts/check.sh` all green, including the new test. The run-forensics regression suite was not run: its probes are headless `claude -p` sessions that exercise the hooks and the routing, and none of them calls `evidence_lint.py` or the new scripts. No hook file changed.
+- **Matched baseline:** the 2026-11-29 neuro-symbolic run. Its v1 path shipped a search-only 58.3% into `metrics` and a not-found Contradicts callout into the vault.
+- **Verdict:** pending. Check at the next 2 deep-topic-build runs and the next 2 ratchet weeks.
+

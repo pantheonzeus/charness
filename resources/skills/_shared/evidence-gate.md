@@ -42,6 +42,7 @@ Step 4 is mechanical once the register is a table, so run it as an `autoresearch
 - **Per iteration:** fix one blocker: cite it, re-tag it, label the assumption in the deliverable, or cut the claim from the deliverable. Then re-run. Once the deliverable states an assumption, tag it `assumed (stated)`.
 - **Register format the lint reads:** one table per section, with a claim column (`Claim` / `Aussage`), a tag column (`Type` / `Tag` / `Prov.`) holding exactly one of the three tags, and a source column. Retire a claim with `~~strikethrough~~` rather than deleting it.
 - **Guard:** don't fix a blocker by deleting the register row while the claim stays in the deliverable. The lint can't see the deliverable, so the reviewer checks this.
+- **Headline numbers (`--deliverable REPORT.md`, 2026-11-29):** with a `Check` column in the register (`read at source`, `parent-verified`, `snippet`, `not confirmed`), the lint also fails any number in the report's ```` ```metrics ```` blocks that no `read at source` row carries, or that a `not confirmed` row carries. A search summary does not back a headline number.
 - **Cap:** 5 passes. If blockers remain, report them by line; don't ship them as passing.
 - **Judges are not this metric.** No judge-scored ≥95 loops on client deliverables (see `sales/_category.md`).
 
