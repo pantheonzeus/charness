@@ -105,7 +105,7 @@ def check_rows(text):
 
 def has_num(tok, text):
     norm = lambda x: x.replace(",", "")
-    return re.search(r"(?<![\d.])" + re.escape(norm(tok)) + r"(?![\d])", norm(text)) is not None
+    return re.search(r"(?<![\d.])" + re.escape(norm(tok)) + r"(?![\d]|[.,]\d)", norm(text)) is not None
 
 
 def metrics_check(evidence, report):
@@ -121,7 +121,11 @@ def metrics_check(evidence, report):
         except ValueError:
             issues.append("METRICS  block is not valid JSON")
             continue
+        if isinstance(items, dict):   # page.py also renders {"items": [...], "confidence": ...}
+            items = items.get("items")
         for it in items if isinstance(items, list) else []:
+            if not isinstance(it, dict):
+                continue
             label, value = str(it.get("label", "")), str(it.get("value", ""))
             for tok in NUM.findall(value):
                 n += 1

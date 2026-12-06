@@ -57,8 +57,10 @@ def run_hook(hook, payload, fake, job=""):
 def write(who, path, fake):
     p = os.path.expanduser(path)
     p = os.path.abspath(p if os.path.isabs(p) else REPO / p)
-    if p == str(REPO) or p.startswith(str(REPO) + os.sep):
-        p = str(fake) + p[len(str(REPO)):]
+    for real, mirrored in ((REPO, fake), (REPO.parent / "case-study", fake.parent / "case-study")):
+        if p == str(real) or p.startswith(str(real) + os.sep):   # the hook derives both zones from CLAUDE_PROJECT_DIR
+            p = str(mirrored) + p[len(str(real)):]
+            break
     payload = {"tool_name": "Write", "cwd": str(fake), "tool_input": {"file_path": p, "content": "x"}}
     job = ""
     if who.startswith("job:"):

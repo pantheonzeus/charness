@@ -21,7 +21,7 @@ REPO = pathlib.Path(__file__).resolve().parents[5]
 CALLOUT = re.compile(r"^\s*>\s*\[!warning\]\s*Contradicts", re.I)
 BULLET = re.compile(r"^\s*([-*]|\d+\.)\s")
 URL = re.compile(r"https?://")
-NOT_FOUND = re.compile(r"not (?:be )?found|could not be (?:found|located)|not located|unverified|withdrawn|no source", re.I)
+NOT_FOUND = re.compile(r"not (?:be )?found|could not be (?:found|located)|not located|unverified|no source", re.I)
 
 
 def files(args):
