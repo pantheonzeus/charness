@@ -30,6 +30,28 @@ industries), never a cross-tab — `decision_maker_density` is a documented
 *proxy* (mean of two marginal shares), not a measured joint percentage. Same
 limitation applies here as at the post level.
 
+**Account-level demographics are the standing audience (verified 2026-11-27).**
+The `DEMOGRAPHICS` sheet of the account export is the same in all nine exports
+from 2025-07-26 to 2026-11-27, within one point per row, whether the window
+reached 801 members (one week) or 9,821 (one year). A single-post export
+shows a different mix (17 Nov post: Director 10% vs 13%, CXO 7% vs 10%). So at
+account level `decision_maker_density` (~20.5) and `recruiter_share` (6) are
+constants, and `buyer_axis` = engagement rate × ~1.37 in every row so far.
+Columns are kept for continuity; read the Buyer axis as engagement rate and
+take every audience reading from single-post exports.
+
+## TOP POSTS sheet — per-post window counts
+
+Two independently ranked lists side by side: `Post URL | Post Publish Date |
+Engagements` and `Post URL | Post Publish Date | Impressions`. The engagement
+list is shorter (posts with 0 engagements drop off it), so a row's right-hand
+numbers often belong to a different post than its left-hand ones. Both lists
+are **window counts**: they summed exactly to the window totals in W47 and
+W48. `ingest_xlsx.py --coverage` joins them by URL, prints the sum check, and
+matches each URL's activity ID against the `url:` frontmatter of the vault
+notes. The activity ID also dates the post: `id >> 22` is the creation time in
+ms (for a scheduled post, creation can precede publishing by days).
+
 **Recruiter-axis honesty note:** real data (calibrated 2026-07-24) shows
 recruiter reach surfaces almost entirely as the **"Staffing and Recruiting"
 industry share**, not a job-title match — recruiters' actual titles vary too
