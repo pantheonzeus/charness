@@ -208,6 +208,18 @@ def plan_deliverables(output_root, claimed):
     return notes, bundles
 
 
+def copy_of_this_repo(dirpath):
+    """A git worktree of this repo, or the exported qm skill pack (scripts/qm_skills.py): copies of the library,
+    whose mirror notes would duplicate it in the vault and break links to its _shared modules."""
+    if os.path.isfile(os.path.join(dirpath, ".qm-skill-pack")):
+        return True
+    dotgit = os.path.join(dirpath, ".git")
+    if not os.path.isfile(dotgit):
+        return False
+    with open(dotgit, errors="ignore") as f:
+        return os.path.join(REPO, ".git", "worktrees") in f.read()
+
+
 def plan_work(github_root):
     """Documents in sibling repos (+ loose files in ~/GitHub itself), as ../<repo>/<path> rels.
     Never code, envs, hidden dirs, media, or keys: only TEXT_EXT | DOC_EXT."""
@@ -215,7 +227,7 @@ def plan_work(github_root):
     for dirpath, dirnames, filenames in os.walk(github_root):
         rel_dir = os.path.relpath(dirpath, github_root)
         top = "" if rel_dir == "." else rel_dir.split(os.sep)[0]
-        if top in WORK_SKIP_REPOS:
+        if top in WORK_SKIP_REPOS or copy_of_this_repo(dirpath):
             dirnames[:] = []
             continue
         dirnames[:] = [d for d in dirnames if not d.startswith(".") and d not in WORK_SKIP_DIRS]
