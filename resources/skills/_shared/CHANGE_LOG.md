@@ -1563,3 +1563,23 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Matched baseline:** the 2026-11-29 neuro-symbolic run. Its v1 path shipped a search-only 58.3% into `metrics` and a not-found Contradicts callout into the vault.
 - **Verdict:** pending. Check at the next 2 deep-topic-build runs and the next 2 ratchet weeks.
 
+## 2026-12-05 — New skill `sales/diagnostic-commercial-operator`: a lead persona for every sales deck
+- **Trigger:** the principal asked for a named persona, the Diagnostic Commercial Operator (brief kept verbatim in the skill's `references/persona.md`), to lead all sales-deck work. No skill owned sales decks. Before this change, "pitch deck for the offer next week" preselected nothing, and "build the sales deck for <account>" went to `strategy/narrative-builder`, which says itself it is not for pitch work.
+- **Files touched:** `resources/skills/sales/diagnostic-commercial-operator/{SKILL.md,references/persona.md}` (new), `resources/skills/INDEX.md` (+1 row; header 152 → 154, because it already lagged one row behind the 153 real rows), `resources/skills/sales/_category.md` (Skills line + a dated Lead rule: on a deck its gates win over the other sales skills' structure). No agent file was edited: `sales.md` has `categories: [sales]`, and `CBRAIN_JOB=sales skill_router.py compact` lists the new skill, so the sales agent sees it.
+- **Expected to fix:** sales decks were built ad hoc, starting from slides. The skill puts qualification (kill criteria → go / reframe / walk) and a falsification pass ahead of the first slide. Every number must be buyer-stated, public or haircut inference. Every slide gets a pass/fail pitch-gate row in `LEAD.md`.
+- **Preserves:** `skill_router.py eval` held-out recall@5 24/31, quiet-on-none 12/15, train 36/49, 8/14, the same before and after. `narrative-builder` still takes "board deck storyline", and `proposal-challenger` still takes "challenge this proposal". `routing_eval.py` (the LLM dispatcher eval) was not run.
+- **Fires on stable:** "slides for the proposal meeting" now preselects this skill as second, behind `proposal-challenger`. That pairing is intended (this skill leads, the challenger red-teams). German deck phrasing matches only weakly (score 11.5).
+- **Risk flagged:**
+  - (1) The pitch-gate table can turn into box-ticking: every row "pass" with a generic reason.
+  - (2) The default "about-us slides fail" may clash with the employer pack's house deck templates.
+  - (3) The walk verdict asks the principal to drop work in progress, and the skill only recommends it.
+- **Verdict:** pending. **Falsifiable prediction:** on the next sales deck, `LEAD.md` holds a verdict judged against at least 4 cited kill criteria, and at least one draft slide fails the pitch gate and is cut or rewritten. If two decks in a row pass every slide on the first draft, the gate is being rubber-stamped. It then needs a harder test, such as a second reader writing the verdict.
+- **Verdict (2026-12-05, first trial, principal session):** partial.
+  - **Qualification: confirmed as predicted.** The first client deck's ledger (`LEAD.md` in its run state) judges 5 kill criteria against cited evidence and recommends REFRAME; the principal chose REFRAME. On the presented v12, 5 of 19 slides failed the pitch gate and were cut or moved to the appendix.
+  - **Gate on its own draft: refuted.** The v13 draft passed all 8 main slides on its first pass, which is the rubber-stamp signal the prediction named. A second reader (the advisor) found two real faults the self-graded gate missed: a buyer-math slide that fit only one of five offered decisions, and an offer slide that promised more than the source slide. Next edit candidate: in step 9, a fresh-context reader writes the verdict on the skill's own drafts.
+  - **Gaps the trial exposed:**
+    - post-meeting decks, where the meeting has passed and the deck becomes a follow-up;
+    - internal decks: an internal sparring deck got steps 1–2 only;
+    - illustrative story figures, which collide with "we don't supply our own number";
+    - tone, against an earlier conservative-tone decision for the same audience.
+
