@@ -2,7 +2,7 @@
 
 Scan this first. Match a task against **Triggers**, then open only the matched skill's `SKILL.md`. See [`README.md`](README.md) for the system and the rule to keep this index in sync.
 
-**Skills: 157 · Categories: 10 (10 populated)**
+**Skills: 158 · Categories: 10 (10 populated)**
 
 ## knowledge-graph
 | Skill | Triggers (keywords) | Description | Path |
@@ -92,6 +92,7 @@ Scan this first. Match a task against **Triggers**, then open only the matched s
 | Situation Assessment | situation assessment, current-state diagnosis, business health check, momentum review, strategic baseline, where are we really | Establishes a fact-based baseline for a business, market, product, or function before choosing a strategy — fact base, momentum signals, strategic issues, open questions. | `strategy/situation-assessment/SKILL.md` |
 | Growth Barriers | stalled growth, revenue plateau, funnel issues, retention problems, sales productivity, market expansion blockers, why are we not growing | Identifies the true constraint blocking growth via a driver tree, separating root causes from symptoms across acquisition, conversion, retention, and capacity. | `strategy/growth-barriers/SKILL.md` |
 | Assumption Audit | assumption audit, strategy pressure test, investment case, board prep, business plan, what has to be true | Surfaces load-bearing assumptions behind a strategy, grades evidence strength, and turns weak beliefs into a test plan. | `strategy/assumption-audit/SKILL.md` |
+| Hypothesis Issue Tree — Fuzzy Brief → MECE Tree → Analysis Plan | issue tree, hypothesis tree, structure this problem, MECE, is this MECE, day one hypothesis, hypothesis-driven, problem statement, where do we start, workplan, analysis plan, boil the ocean, break down the problem, logic tree | Checks the problem statement (reframe script for self-diagnosed briefs), builds an issue or day-one hypothesis tree with one split rule per level and explicit MECE checks, writes what must be true as analysis rows with a kill result, a "not doing" list, a stop rule against boiling the ocean and a weekly hypothesis review; expert-interview tactics in `references/`. | `strategy/hypothesis-issue-tree/SKILL.md` |
 | Market Mapping | market mapping, TAM SAM SOM, market entry, segmentation, white space, category strategy, opportunity sizing | Sizes and segments markets top-down and bottom-up, then identifies white space and where-to-play options. | `strategy/market-mapping/SKILL.md` |
 | Competitive Intel | competitive intelligence, competitor response planning, rival strategy, market defense, strategic threats, what will competitors do next | Models likely competitor moves from incentives, capabilities, constraints, and market position, with a pre-committed response plan. | `strategy/competitive-intel/SKILL.md` |
 | Customer Segmentation | customer segmentation, ICP work, go-to-market focus, retention strategy, pricing segmentation, product strategy, which customers should we prioritize | Creates MECE customer segments based on needs, economics, behavior, and strategic value, then prioritizes them. | `strategy/customer-segmentation/SKILL.md` |

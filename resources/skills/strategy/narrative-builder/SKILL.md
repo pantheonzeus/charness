@@ -8,10 +8,10 @@ triggers: [strategy story, board deck storyline, executive narrative, recommenda
 tags: [strategy, consulting, alignment-and-executive-communication]
 related: ["[[decision-memo]]", "[[stakeholder-alignment]]", "[[communication-architecture]]"]
 status: active
-version: 2
+version: 3
 created: 2026-07-26
-updated: 2026-10-09
-# imported verbatim (body unchanged) from aapersh/strategy-skills-for-claude, skills/06-alignment-and-executive-communication/narrative-builder.md — original frontmatter used name: "narrative-builder" (slug-as-name convention); description preserved above.
+updated: 2026-12-06
+# imported verbatim (body unchanged except the dated "House additions" section appended 2026-12-06) from aapersh/strategy-skills-for-claude, skills/06-alignment-and-executive-communication/narrative-builder.md — original frontmatter used name: "narrative-builder" (slug-as-name convention); description preserved above.
 # Note: overlaps in theme with content/communication-architecture (Executive TL;DR -> Strategic Narrative) — that skill formats messages/reports in the Soul.md voice; this one builds the story structure (Pyramid/SCQA) for a strategy recommendation specifically.
 ---
 
@@ -69,3 +69,9 @@ Lead with the answer, structure support in a pyramid, and anticipate the questio
 - Headlines should tell the story by themselves.
 - Include likely objections.
 - Remove setup language that does not help the decision.
+
+## House additions (2026-12-06) — elevator test, content freeze, no bluffing
+Method after Ethan M. Rasiel, *The McKinsey Way* (1999), read through MichaelRochonnn/mckinsey-bcg-consulting @ 3ca573b; wording ours.
+- **Elevator test before the storyline is final.** Say the recommendation in 30 seconds: the problem as the audience framed it, the action, the benefit as a number with a timeframe ("cuts order-to-cash by 9 days within two quarters"), and at most the three strongest supports. If it does not fit, the Core Message is not one sentence yet.
+- **Freeze content 24 hours before a high-stakes presentation.** After the freeze, only fix errors; spend the time on a timed rehearsal and on the Hostile Questions table. Agree the freeze with the sponsor up front so a late "small change" from the top is declined politely, not absorbed overnight.
+- **Never bluff a hostile question.** "I don't know; we'll come back by Thursday with the number" beats an invented answer; log the open question and close it. A guessed answer stated as fact breaks Charter §2.
