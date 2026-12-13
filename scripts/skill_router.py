@@ -11,8 +11,10 @@ description (1) and the SKILL.md body (2: bodies carry routing cues descriptions
 plus a bonus when a whole trigger phrase or the skill's slug appears in the prompt.
 Stays quiet unless something backs the match: a prompt that names a skill gets that skill only; otherwise
 the top row must share >= MIN_TERMS distinct prompt words with its INDEX row (the body never counts) or
-match a whole trigger phrase, and so must every row shown. One generic word ("proposal", "post") is
-noise, not a route; on 938 real prompts the old rule injected on 97% at 4.4 rows each.
+match a whole trigger phrase, and so must every row shown. When the top row is not backed, only lower rows
+holding a whole trigger phrase of >= MIN_TERMS content words, on word boundaries, are shown ("which projects
+matter most" behind project-pack's one shared word). One generic word ("proposal", "post") is noise, not a
+route; on 938 real prompts the old rule injected on 97% at 4.4 rows each.
 
 The same match also delivers memory bodies (`memories`): the memory files' name and description go
 through the same BM25 and floor, and the top 2 bodies follow the skill rows. SessionStart injects only
@@ -139,6 +141,16 @@ def backing(prompt, i, rows, fields):
     return len(shared), phrase, named
 
 
+def strong_phrase(prompt, row):
+    """A whole trigger phrase of >= MIN_TERMS content words, on word boundaries ("draft a" and "look into"
+    are one content word each and never count)."""
+    low = prompt.lower()
+    for p in (p.strip().lower() for p in row["triggers"].split(",")):
+        if " " in p and len(tokens(p)) >= MIN_TERMS and re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", low):
+            return True
+    return False
+
+
 def route(prompt, k=TOP_K, rows=None, fields=None):
     rows = rows or load_index()
     fields = fields or build(rows)
@@ -152,8 +164,10 @@ def route(prompt, k=TOP_K, rows=None, fields=None):
     if named:   # the prompt names its skill (headless jobs, "run slack-intel"): that one, nothing else
         return [(scores[i], rows[i]) for i in named]
     terms, phrase, _ = shown[ranked[0]]
-    if len(tokens(prompt)) < 2 or (terms < MIN_TERMS and not phrase):
+    if len(tokens(prompt)) < 2:
         return []
+    if terms < MIN_TERMS and not phrase:
+        return [(scores[i], rows[i]) for i in shown if strong_phrase(prompt, rows[i])]
     return [(scores[i], rows[i]) for i, b in shown.items() if b[0] >= MIN_TERMS or b[1]]
 
 

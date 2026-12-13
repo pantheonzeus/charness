@@ -3,14 +3,15 @@
 # ///
 """Idea engine: turn what's new in the vault into ideas worth the principal's time.
 
-  run [--seed]       refresh the vault (new Claude sessions, deliverable/work index), then, if any
-                     vault note changed since the last run, launch the idea-engine agent.
+  run [--seed]       expire stale ideas, refresh the vault (new Claude sessions, deliverable/work index),
+                     then, if any vault note changed since the last run, launch the idea-engine agent.
                      --seed mines the whole vault for 5 ideas of each type instead.
+  expire [--dry-run] set status: expired on ideas still `new` after EXPIRE_DAYS
   check <STATE_ROOT> validate the ideas one run wrote
   status             JSON for the console
 
 Four idea types: linkedin (a post topic, executive style, not a draft), learning, research, challenge
-(a concept that challenges the status quo). An hourly run writes at most one per type, and only the
+(a concept that challenges the status quo). A daily run writes at most one per type, and only the
 ones that add value. State lives in output/idea-engine/state.json; ideas live in cbrain/Ideas/.
 """
 import json
@@ -37,7 +38,8 @@ PROJECTS = Path.home() / ".claude" / "projects"
 TYPES = ("linkedin", "learning", "research", "challenge")
 SKIP_PARTS = {"Ideas", "Bases", "MOCs", ".obsidian", ".trash"}   # own output and generated indexes never re-trigger it
 MAX_CHANGED = 80
-SEED_BUDGET = "6"   # the agent file's budget_usd (2) covers an hourly run; mining the whole vault needs more
+EXPIRE_DAYS = 14   # an idea nobody acknowledged in two weeks leaves the open list (principal, 2026-12-13)
+SEED_BUDGET = "6"   # the agent file's budget_usd (2) covers a daily run; mining the whole vault needs more
 CLI_ENV = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
 REL = lambda p: str(Path(p).relative_to(REPO))
 TOOLS = ["Read", "Glob", "Grep", "Write", "Edit", "WebSearch", "WebFetch", "Bash(date:*)", "Bash(ls:*)",
@@ -130,7 +132,7 @@ def check(root):
         if task["seed"] and per[t] != 5:
             errs.append(f"seed needs exactly 5 {t} ideas, found {per[t]}")
         if not task["seed"] and per[t] > 1:
-            errs.append(f"an hourly run writes at most 1 {t} idea, found {per[t]}")
+            errs.append(f"a daily run writes at most 1 {t} idea, found {per[t]}")
         if not task["seed"] and per[t] == 0 and not (result.get("skipped") or {}).get(t):
             errs.append(f"no {t} idea and no reason in RESULT.json skipped.{t}")
     return errs
@@ -157,6 +159,9 @@ def run(seed):
     try:
         state = load(STATE, {"last_run": 0, "runs": []})
         started = time.time()
+        expired = expire()
+        if expired:
+            log(f"expired {len(expired)} idea(s) left new for {EXPIRE_DAYS}+ days")
         sessions = refresh(state["last_run"] or started - 86400)
         changed, total = ([], 0) if seed else changed_notes(state["last_run"] or started - 3600)
         rec = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "seed": seed, "sessions_exported": sessions, "changed": total}
@@ -225,10 +230,20 @@ def idea_file(iid):
 
 
 def set_status(iid, status):
-    if status not in ("new", "acknowledged", "diving"):
+    if status not in ("new", "acknowledged", "diving", "expired"):
         raise ValueError("unknown status")
     f = idea_file(iid)
     f.write_text(re.sub(r"^status:.*$", f"status: {status}", f.read_text(), count=1, flags=re.M))
+
+
+def expire(dry=False):
+    """Ideas still `new` EXPIRE_DAYS after `created` get status: expired. Returns their ids."""
+    cutoff = time.strftime("%Y-%m-%dT%H:%M", time.localtime(time.time() - EXPIRE_DAYS * 86400))
+    stale = [i["id"] for i in ideas() if i["status"] == "new" and i["created"] and i["created"] < cutoff]
+    if not dry:
+        for iid in stale:
+            set_status(iid, "expired")
+    return stale
 
 
 def add_task(iid, tid):
@@ -274,6 +289,9 @@ if __name__ == "__main__":
         e = check(a[1])
         print("OK" if not e else "\n".join(e))
         sys.exit(1 if e else 0)
+    elif a[:1] == ["expire"]:
+        ids = expire("--dry-run" in a)
+        print(f"{len(ids)} idea(s) {'would expire' if '--dry-run' in a else 'expired'}")
     elif a[:1] == ["status"]:
         print(json.dumps({k: v for k, v in status().items() if k != "ideas"} | {"ideas": len(ideas())}, indent=1))
     else:

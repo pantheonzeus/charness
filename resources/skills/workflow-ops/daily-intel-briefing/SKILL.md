@@ -3,16 +3,17 @@ id: daily-intel-briefing
 aliases: [daily-intel-briefing, daily-briefing, ai-briefing]
 name: "Daily Intel Briefing — Eight AI Themes, Deep Dives, Emerging Tech & German Manufacturing Outlook"
 category: workflow-ops
-description: Every weekday 06:30, research what is new since the last briefing across eight AI themes (LLMs/enterprise AI/RAG, agentic ops, token economics, self-improvement, physical AI, enterprise value, cyber threats, sovereign AI and regulation), emerging tech and the German manufacturing outlook, flag hits on a ten-term trend radar, write up to 3 news-driven deep-dive pages, and turn every topic with news into a 5–10 minute NotebookLM learning podcast, downloaded. Each item gets a "why it matters to you" line drawn from the vault, and item selection learns from the reader's 👍/👎 in the web console. Writes structured JSON to output/briefings/ for the console, then turns it into a two-host discussion podcast (sourced script + on-device voices) playable on the phone.
+description: Sunday to Thursday 17:30 (so the podcasts are ready before the next breakfast), research what is new since the last briefing across eight AI themes (LLMs/enterprise AI/RAG, agentic ops, token economics, self-improvement, physical AI, enterprise value, cyber threats, sovereign AI and regulation), emerging tech and the German manufacturing outlook, flag hits on a ten-term trend radar, write up to 3 news-driven deep-dive pages, and turn every topic with news into a 5–10 minute NotebookLM learning podcast, downloaded. Each item gets a "why it matters to you" line drawn from the vault, and item selection learns from the reader's 👍/👎 in the web console. Writes structured JSON to output/briefings/ for the console, then turns it into a two-host discussion podcast (sourced script + on-device voices) playable on the phone.
 triggers: [daily intel, daily briefing, ai news, what's new in ai, agentic news, harness news, daily deep dive, ai deep dive, token economics news, ai finops news, physical ai news, humanoid robots news, sovereign ai news, ai regulation news, ai security news, trend radar, learning podcast, learn podcast, notebooklm topic podcast, teach me the topics, emerging tech news, german manufacturing outlook, ifo, pmi germany, vdma orders, run the briefing, today's briefing, briefing podcast, podcast of the briefing, listen to the briefing, two voices, audio briefing]
 tags: [briefing, podcast, audio, news, ai, agentic, deep-dive, radar, manufacturing, germany, scheduled, console]
 related: ["[[morning-briefing]]", "[[notebooklm-daily-audio]]", "[[notebooklm]]", "[[source-distillation-topic-note]]", "[[linkedin-viral-scheduler]]"]
 status: active
-version: 5
+version: 6
 created: 2026-10-11
-updated: 2026-10-31
+updated: 2026-12-13
 modules: [file-backed-state, evidence-backed-answering]
-scripts: [scripts/briefing.py, scripts/learn_podcasts.py, scripts/run.sh, scripts/podcast.sh, scripts/podcast.py]
+scripts: [scripts/briefing.py, scripts/learn_podcasts.py, scripts/wrapup.py, scripts/run.sh, scripts/podcast.sh, scripts/podcast.py]
+schema: [schema/com.cbrain.daily-intel-wrapup.plist]
 workflows: [workflows/podcast-script.md]
 ---
 
@@ -25,7 +26,7 @@ workflows: [workflows/podcast-script.md]
 - **Done when:** `python3 resources/skills/workflow-ops/daily-intel-briefing/scripts/briefing.py check output/briefings/<date>.json` prints `OK` (it also checks the deep-dive pages) and every spine checkpoint is `[x]`.
 
 **Triggers/Context**
-- Scheduled: launchd `com.cbrain.daily-intel-briefing`, weekdays 06:30 → `scripts/run.sh` → `scripts/run_agent.sh daily-intel` (logged to the ledger and shown in the console's Loops tab).
+- Scheduled: launchd `com.cbrain.daily-intel-briefing`, Sun–Thu 17:30 (weekdays 06:30 until 2026-12-13: the Mac sleeps at breakfast, so the list reached the phone at 08:46–11:17) → `scripts/run.sh` → `scripts/run_agent.sh daily-intel` (logged to the ledger and shown in the console's Loops tab).
 - On demand: the console's **Run now** button, or "run today's briefing" in any session.
 - Replaces the retired user-level `daily-briefing` (German) and `ai-weekly-briefing` agents (renamed `*.md.retired` in `~/.claude/agents/`). Their archives live outside the repo, so headless runs cannot read them. Do not try.
 
@@ -70,12 +71,15 @@ workflows: [workflows/podcast-script.md]
    - `title`: the section title, or a sharper name for today's thread.
 9. **Write the JSON** in the schema below, then run `briefing.py check`. Fix every error it prints and re-run until it says `OK`. Tick the last box.
 
-**Learning podcasts (after the briefing, mechanical, NotebookLM)**
-`run.sh` starts `scripts/learn_podcasts.py <date>` in the background next to the two-host podcast. No agent cost; a failure never fails the briefing.
+**Evening pick and breakfast delivery (Apple Reminders, since 2026-12-13)**
+`run.sh` calls `scripts/wrapup.py offer <date>` after the briefing: the day's `learn` packs become the Reminders list **Go deeper** (`<n>. <section>: <title>`), with one alert at 20:30 to tick up to 4. At 21:30 Sun–Thu, launchd `com.cbrain.daily-intel-wrapup` runs `wrapup.py collect latest`: the ticked topics (nothing ticked: the first 4) get learning podcasts, the briefing mp3 and the episodes are copied to iCloud Drive › Jarvis › Podcasts › `<date>` (kept 7 days), and one reminder **Podcasts ready (n)** in list **Jarvis** alerts on the phone at 07:00 the next morning with the episode list, the NotebookLM links and counts (open roles, upgrade proposals). The reminder is created the evening before, so it fires from iCloud while the Mac sleeps. Titles leave the Mac only through `outbound_gate` (public mode); employer items go as counts. Test: `wrapup.py morning <date> --in 2`; dry runs: `--dry-run` on each step.
+
+**Learning podcasts (mechanical, NotebookLM)**
+`wrapup.py collect` runs `scripts/learn_podcasts.py <date> --sections <picked> --no-notify`. No agent cost; a failure never fails the briefing.
 1. Per `learn` pack: a notebook `Daily Intel · <date> · <title>`; sources = the pack's URLs (internal and employer hosts dropped, max 15) plus the section's items and its deep-dive page as text, each text uploaded only if `scripts/outbound_gate.py` (public mode) finds nothing.
 2. `nlm audio create -f deep_dive -l short --language en --focus <focus>` for every notebook before any waiting, so they generate in parallel (~5–10 min each).
 3. Poll, then download to `output/briefings/<date>/learn/<section-id>.m4a`. `state.json` beside them records notebook, artifact, refused sources and errors. Re-running the same command resumes and never duplicates a notebook or download.
-4. **iMessage.** Once nothing is left generating, Jarvis texts you the numbered list of ready episodes (`<n>. <topic>: <title>`, plus a failed count) through `webapp/push.py`, once per day (`learn/notified` marker). This is the one place push sends titles: they come from public research (principal's call, 2026-10-31), and the list still passes `outbound_gate` (public mode). A flagged list goes out as a count only. **Reply to play:** `2`, `play 2` or `play humanoids` plays that episode on the Mac speakers (`webapp/listen.py`, caught in `server.py` `texted()` before the model, so it is instant and costs nothing); `stop` ends it. Not while the meeting shield has speech off.
+4. **iMessage (run by hand without `--no-notify`).** Once nothing is left generating, Jarvis texts you the numbered list of ready episodes (`<n>. <topic>: <title>`, plus a failed count) through `webapp/push.py`, once per day (`learn/notified` marker). This is the one place push sends titles: they come from public research (principal's call, 2026-10-31), and the list still passes `outbound_gate` (public mode). A flagged list goes out as a count only. **Reply to play:** `2`, `play 2` or `play humanoids` plays that episode on the Mac speakers (`webapp/listen.py`, caught in `server.py` `texted()` before the model, so it is instant and costs nothing); `stop` ends it. Not while the meeting shield has speech off.
 5. `briefing.py page` re-runs afterwards, so the reading page's **Listen** block carries every episode; the console shows **▶ Learn** next to each section that has one (phone included).
 `notebooklm-daily-audio` (18:00) skips the `Daily Intel · ` prefix, so these notebooks are not distilled into the vault. **Quota:** NotebookLM caps audio overviews per day by plan; up to 10 here plus idea-engine and the 18:00 sweep share it. A refused generation shows as `failed` in `state.json`.
 

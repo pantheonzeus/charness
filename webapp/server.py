@@ -53,7 +53,7 @@ import employer  # noqa: E402  employer pack (employers/README.md): work address
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "resources/skills/workflow-ops/slack-intel/scripts"))
 import slack_intel  # noqa: E402  slack-intel skill: the Chief of Staff's hourly Slack watch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "resources/skills/workflow-ops/idea-engine/scripts"))
-import ideas  # noqa: E402  idea-engine skill: hourly ideas from what's new in the vault
+import ideas  # noqa: E402  idea-engine skill: daily ideas from what's new in the vault
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "resources/skills/workflow-ops/role-scout/scripts"))
 
 PORT = int(os.environ.get("CBRAIN_WEB_PORT", "8765"))

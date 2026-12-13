@@ -66,6 +66,14 @@ Jobs run as `com.cbrain.*` launchd agents. Each loop ships a reference plist in 
 
 Most loops are split into a cheap trigger and a costly agent. A deterministic poll runs often and costs nothing; the agent wakes only when there is something new.
 
+## Getting the output to you
+
+A laptop sleeps when you are away from it, and a job that runs then finishes late. So the jobs that feed your morning run the evening before, while the machine is awake, and hand the result to something that delivers on its own clock:
+
+- **Apple Reminders.** The daily briefing offers its topics as a Reminders list with an evening alert; you tick up to four on your phone. The wrap-up run makes the episodes for those and creates one reminder that alerts at 07:00 the next workday through iCloud. The audio goes to iCloud Drive, so it plays offline. ([`wrapup.py`](gh:resources/skills/workflow-ops/daily-intel-briefing/scripts/wrapup.py))
+- **Work items as counts.** Only public titles leave the machine, each through `scripts/outbound_gate.py`. Meeting preps, open mail and upgrade proposals appear as numbers, with a neutral link into the vault.
+- **Decisions in a session.** Anything that waits for your call can be answered from a Claude Code session: `webapp/tasks.py answer <task-id> "Go"` for staged tasks, `triage.py open` / `decide` for mail. The console is optional.
+
 ## Code-mode and sandboxing
 
 Bash-run writes never pass the write hook, so they get the vault by one of two paths only:

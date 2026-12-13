@@ -7,6 +7,16 @@ GitHub release (`.github/workflows/release.yml`); the release fails if the secti
 ## [Unreleased]
 
 ### Added
+- **Breakfast delivery through Apple Reminders.** The daily briefing runs in the evening and offers its topics
+  as a Reminders list; you tick up to four, a 21:30 run makes the NotebookLM episodes for those and copies the
+  audio to iCloud Drive, and one reminder fires on your phone at 07:00 the next workday, Mac asleep or not
+  (`daily-intel-briefing/scripts/wrapup.py`). Only public titles leave the machine, through `outbound_gate`;
+  work items (meeting preps, open mail, upgrade proposals) go as counts.
+- **Evening meeting prep.** `sync.py --evening` preps only the next workday's meetings with an outside attendee;
+  the 15-minute sync keeps notes, contacts and transcript capture running without an agent (`--no-enrich`).
+- **Decisions without the console.** `uv run --with fastapi webapp/tasks.py answer <task-id> "<text>"` answers a
+  staged task (Go / Reject / Defer on an upgrade proposal) from any session; `triage.py open` and
+  `triage.py decide <id> done|dismissed` do the same for triaged mail.
 - **Domain agents.** Seven domain profiles (research, knowledge, sales, strategy, content, technology, design)
   in `.claude/agents/`, usable as chat subagents and headless. Each sees only its own skill categories (a
   `SubagentStart` hook) and is held to its own `write_scopes`. 18 of 20 jobs `extends:` a domain for model,
@@ -36,6 +46,11 @@ GitHub release (`.github/workflows/release.yml`); the release fails if the secti
 - **Citation file.** `CITATION.cff` gives the repo GitHub's "Cite this repository" button (APA, BibTeX).
 
 ### Changed
+- **Guards fail closed at the harness.** Every PreToolUse guard is registered with `onFailure: "block"`, so a
+  guard that can't start, crashes or times out blocks the call (`guards-fail-closed.test.sh`). Parse problems
+  inside the write boundary, egress and nesting guards still let the call through, as before.
+- **Fewer, better-timed runs.** The idea engine runs once a weekday and expires ideas left untouched for 14 days;
+  the harness upgrade scout runs weekly.
 - **Subagents without scopes** (general-purpose, Explore, a fork) may no longer write the vault, `.claude/`
   (agent worktrees excepted), the core documents, `employers/` or the memory dir.
 - **One copy of the headless rules.** `resources/agents/headless.md` is appended to every job by

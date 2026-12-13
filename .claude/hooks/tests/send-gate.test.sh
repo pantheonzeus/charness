@@ -77,5 +77,15 @@ g.CLIENTS = pathlib.Path(sys.argv[2]); print(len(g.scan(sys.argv[3], public=True
 [ "$(legal 'We did the same for Acme Widgets last month.')" -ge 1 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: short name without legal form must be flagged"; }
 [ "$(legal 'We did the same for a widget maker last month.')" -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: clean public text must pass"; }
 
+# Fail-closed at the harness level too: without onFailure "block", a hook that cannot start or times out
+# lets the send through (probed on CLI 2.1.332, 2026-12-08).
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+python3 - "$REPO/.claude/settings.json" <<'PY' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: send-gate hook must set onFailure: block"; }
+import json, sys
+gates = [h for m in json.load(open(sys.argv[1]))["hooks"]["PreToolUse"] for h in m["hooks"]
+         if "send-gate.sh" in h.get("command", "")]
+sys.exit(0 if gates and all(h.get("onFailure") == "block" for h in gates) else 1)
+PY
+
 echo "send-gate: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

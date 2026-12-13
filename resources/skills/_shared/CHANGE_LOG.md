@@ -45,6 +45,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
   - The principal's overrides on the first 10 are the labelled set.
   - At ≥ 3/10 overrides, the judge goes back to proposing: `write_verdicts` is switched off and `VERDICTS.json` is only read.
 - **Verdict:** pending — check `verdict_sweep.py` on 2026-11-30, and the first upgrade build that touches a guarded path.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-09 — AI-team gaps: agent registry, ledger-set caps, rubber-stamp check, prep research firewall
 - **Trigger:** the principal asked how close the setup is to an AI-only team and a human–AI team. The review against `technology/multi-agent-platform` and `service-design/agentic-service-blueprint` found four buildable gaps, and the principal approved all four ("build 2-5").
@@ -72,6 +73,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
   - The `EXTERNAL` regex is a cue list (URL, LinkedIn, web search, speaker page, press release). A web fact phrased without any cue passes.
   - `.claude/agents/verdict-judge.md` (built in a parallel session, not on main) needs a registry entry before it merges, or CI goes red.
 - **Verdict:** pending. Check on the meeting-prep ledger and preps on 2026-11-23, the caps on 2026-12-07, and the first spot-check score.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-09 — Run-forensics names the auto-mode classifier denial (PERM_BLOCKED)
 - **Trigger:** harness-upgrade-scout proposal, approved (Go) 2026-11-09. `output/run-forensics/sessions-20261109.md` (58 human sessions, 7 days): the largest bucket was UNCLASSIFIED ×21, all "Permission for this action was denied by the Claude Code auto mode classifier. Reason: […]".
@@ -82,6 +84,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Fires on stable:** nothing new; one more regex alternative per classified error.
 - **Matched baseline:** UNCLASSIFIED ×21 with this signature in `sessions-20261109.md`.
 - **Verdict:** pending — check at the next sessions digest.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-08 — Output-quality judge (calibrated) and repeated-research report in run-forensics
 - **Trigger:** the principal, after a review of Arize's eval practice against this setup: "build 1 and add 3". HARNESSCARD named the gap: no output-quality eval for the deliverables.
@@ -96,6 +99,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Fires on stable:** one `claude -p` call per weekday once calibrated (~40 s, subscription); none before.
 - **Matched baseline:** repeated research 2026-11-08, ~860 runs: median 0% in every job, p90 ≤ 21% (`output/.runs/20261108-arize-judge-efficiency/EVIDENCE.md`).
 - **Verdict:** pending — run-forensics. Check when `calibration.json` first exists.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-08 — Commit guard v2: the principal is the only person on a commit
 - **Trigger:** the principal, after the first push: "check my skill, it should only show me as commit person". 16 of 17 commits on `origin/main` carried `Co-Authored-By: Claude …`, so GitHub listed a second author. The trailer came from the harness's attribution default, which v1 of the skill followed as "the repo's trailer convention".
@@ -110,6 +114,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Fires on stable:** one more Python run per commit (commit-msg).
 - **Matched baseline:** n/a.
 - **Verdict:** pending. Check at the next five commits.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-08 — Commit guard: nothing sensitive reaches GitHub, enforced by git hooks and a Bash hook
 - **Trigger:** the principal asked for "a bulletproof commit skill that checks everything that should never be on github", with "very strict guidelines". The same day's audit had found client names, prices and a job-search mention in uncommitted public-branch text that `outbound_gate.py` had missed.
@@ -134,6 +139,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Fires on stable:** every Bash call starts one Python process (≈ 0.1 s). Each commit and push runs the scan (seconds; the vault name list is cached per run).
 - **Matched baseline:** n/a (deterministic, tested).
 - **Verdict:** pending. Check at the next five pushes, and at any guard block that the principal judges a false positive.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-08 — Vault links repaired at the generators; P3 grader narrowed to real denials
 - **Trigger:** the vault ratchet regressed (missing link targets 25 → 34 since 2026-11-02) and regression probe P3 failed a correct answer. The principal said "fix the open stuff".
@@ -149,6 +155,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Fires on stable:** `ideas.py check` does one vault lookup per Built-from link (a few seconds on 5.7k notes).
 - **Matched baseline:** n/a.
 - **Verdict:** pending. Check at the next Monday ratchet and the next regression run.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-08 — Citation corrections: 3 wrong and 11 simplified claims fixed against the papers
 - **Trigger:** the health audit's citation check (`output/.runs/20261108-harness-health-audit/children/cite-{1,2,3}/RESPONSE.md`): 38 arXiv papers, all exist; 3 WRONG and 11 MINOR claims sat in committed files. The principal said "fix the open stuff". Applied by a fresh child with the verifiers' corrected wording (`output/.runs/20261108-fix-commit-push/children/cite-fix/RESPONSE.md`, before/after per item).
@@ -181,6 +188,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Matched baseline:** n/a for the archive (deterministic, tested). Lessons are judged by the principal at Go/Reject.
 - **Not done:** the launchd plist is updated in the repo template only; installing it into `~/Library/LaunchAgents` was blocked by the session's safety classifier and is the principal's one command. Redaction is pattern-based and misses unknown secret formats. HARNESSCARD not updated.
 - **Verdict:** pending. Check (a) after the first 07:20 run, (b) at the next ten stop requests, (c) on 2026-12-08.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-08 — Health-audit fixes: public-branch scrub, citation corrections, memory verifier tokens, gate legal-form match
 - **Trigger:** the health audit `output/.runs/20261108-harness-health-audit/` (REPORT.md, EVIDENCE.md, three citation verifiers under `children/`). The principal said "do the recommendation" (items 1–3 and 7; slack-intel skipped).
@@ -197,6 +205,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Matched baseline:** n/a (deterministic checks, wording).
 - **Not done:** slack-intel (down since 2026-10-30, needs a different subscription, per the principal); 11 MINOR and 3 WRONG citations in committed files (MAST shares ×2, design-frontier-scan 86.5%); vault ratchet REGRESS (7 daily stubs, 27 person/topic targets); P3 grader regex.
 - **Verdict:** pending. Check at the next public commit scan and the next memory consolidation.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-08 — Harness research applied: NLAH v2 numbers, preservation check, frozen safety text, authority rule, memory scope
 - **Trigger:** the research run `output/research/20261108-harness-nlah-newest.md` found NLAH v2 (2603.25723, 18 May 2026) reversed numbers Charter §4 cited, and a cluster of Oct–Nov papers on harness evolution forgetting tasks, score gates deleting safeguards, decision-tampering injection and benign-memory overgeneralisation. The principal said "the recommendations. do them". Run state: `output/.runs/20261108-harness-recs-apply/`.
@@ -224,6 +233,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
     - Lexical router: held-out 24/31, quiet 12/15; train 36/49, quiet 8/14.
   - **What is left:** r312 is a stable miss. The dispatcher sends "run routing_eval.py" to `_shared/autoresearch-loop`, not to skill-library-maintenance. r340 ("Brief me…") goes to meeting-prep-loop instead of morning-briefing in both runs. r200 returns none in both runs. Everything else flips between runs (noise ±1).
   - Claude Code is now 2.1.319 (updated by the principal).
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-08 — Memory supersession convention + reviewed consolidation ("dream") pass
 - **Trigger:** the second-brain frontier scan (`output/research/20261108-second-brain-frontier.md`) named two gaps: nothing merges or supersedes memories, and superseded facts are handled by hand. The principal said "close gap 1, close gap 2". Live evidence: 4 of 20 memories carry inline Correction/Update/Outcome/Resolved/"supersedes" lines, and one description still states a status that a later outcome had overtaken.
@@ -275,6 +285,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Fires on stable:** only on an upgrade task the principal approved; research and plan tasks keep their `needs_input`-only path. The price is deliberate: this routes around a Claude Code guard by script, so a bad `.claude` change is caught by the principal's review of the diff and by nothing else. Nothing reaches the live checkout before `apply`.
 - **Matched baseline:** n/a (no model in the loop; deterministic copy).
 - **Verdict:** pending. Check on the next build that touches `.claude/`.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-05 — Forensics: `ls` probes leave PATH_MISS, three UNCLASSIFIED families get rules
 - **Trigger:** harness-upgrade-scout proposal, approved with Go. Source `output/run-forensics/report-20261105.md`: PATH_MISS regressed (28 runs, 66 hits, 9 jobs), unclassified share 65/1120 = 5.8% against the 5% bar.
@@ -292,6 +303,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Expected to fix (falsifiable):** after the next `runs.jsonl` rebuild, PATH_PROBE shows at least 10% of the 66 PATH_MISS hits, PATH_MISS falls below 28 runs per 7 days, and the unclassified share falls from 5.8% to under 5%.
 - **Refuted if:** PATH_PROBE takes under 10% of those hits (`ls` probes were not the cause), or the unclassified share stays above 5% after the rebuild.
 - **Verdict:** pending.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-05 — Deliver a memory's body with the prompt that touches it
 - **Trigger:** harness-upgrade-scout proposal, approved in the console. Source: Saha, *Delivery, Not Storage* (arXiv:2607.20972), a single-author preprint on one task, so the effect size here is a bet. Run state `output/.runs/upgrade-20261104-0837-upgrade-3-deliver-a-memory-s-body-with-t/`.
@@ -332,6 +344,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Matched baseline:** the prior 23 client-news runs (denials, publisher citations per finding).
 - **Risk flagged:** one extra WebSearch per material item. A story with no findable publisher page counts as noise, so a thin local outlet can be missed.
 - **Verdict:** pending — 14 days of `hooks.jsonl` after apply.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-03 — meeting-prep: sync.py check refuses a prep that leaves a task document unlisted
 - **Trigger:** harness-upgrade-scout proposal, approved with Go (task `20261103-0836-upgrade-1-sync-py-check-refuses-a-meetin`). Source: `output/run-forensics/report-20261103.md`, QUALITY_FLOOR open for meeting-prep. This is the "mechanism" option for the 2026-11-08 QUALITY_FLOOR verdict: the floor was prose the agent ignored, now it is a check the run must pass.
@@ -340,6 +353,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Expected to fix (falsifiable):** meeting-prep runs flagged "documents neither opened nor in the prep" fall from 71% of sonnet-5-5 runs to ≤ 10% of the next 20 runs, and median docs_read per run rises from 1 to ≥ 2.
 - **Refuted if:** over the next 20 meeting-prep runs the document floor still fires in > 25%, or docs_ignored drops to 0 while docs_read stays at median 1 (the agent lists documents without opening them: box-ticking, so the skill or the floor needs to change instead).
 - **Verdict:** pending.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-10-29 — Knowledge-layer gaps: trust tier, typed commitments, golden-set kinds, transcript capture
 - **Trigger:** principal: "I want to close the gap", after a gap review of cbrain's knowledge layer (trust, commitments, recall, transcripts). Scope chosen: all four items, deterministic checks, full transcripts. Run state `output/.runs/20261029-knowledge-layer-gaps/`.
@@ -367,6 +381,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Refuted if:** (2) or (3) stays at 0. The mechanism is then unused ceremony, and the confirm step needs a cheaper path (a weekly confirm queue in the ratchet).
 - **Verdict:** pending.
 - **Verdict (2026-11-27, verdict-judge):** pending — blocked: 20261108-fix-commit-push is a commit-guard run and 20261126-futurice-pov-ai-control a content deck run; neither reports transcripts.json vs Drive, confirmed: counts, a recall.tsv conflict row, the Commitments-Index done count or hooks.jsonl denies.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-10-27 — Code Mode for the harness: typed vault API, meeting-prep harvest, guard for Bash-run writes
 - **Trigger:** principal: "do the things and rewrite the blockers", after the Code Mode review (run state `output/.runs/20261027-code-mode/`).
@@ -528,6 +543,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Verdict (2026-11-20, verdict-judge):** pending — blocked: The five 2026-11-19 runs are routine mail-triage polls on the unchanged Futurice pack; no employer switch, _template copy or ACTIVE=none run happened, so neither the three clauses nor the refuted-if can be tested.
 - **Verdict (2026-11-27, verdict-judge):** pending — blocked: The five runs from 2026-11-22/23 are routine mail-triage polls on the unchanged Futurice pack; no employer switch, _template copy or ACTIVE=none run has happened, so neither the three clauses nor the refuted-if can be tested.
 - **Verdict (2026-12-04, verdict-judge):** pending — blocked: The five 2026-11-30 runs are routine mail-triage polls on the unchanged Futurice pack; no employer switch, _template copy or ACTIVE=none run happened, so neither the three clauses nor the refuted-if can be tested.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-10-23 — Distill job installed, transcript-exact vault attribution, vault cleanup
 - **Trigger:** principal: "install and execute the job / do the committing / and the vault content" (run state `output/.runs/20261023-distill-commit-vault/`).
@@ -569,6 +585,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Risk flagged:** (a) globs can't enforce append-only / new-note-only / existing-notes-only; those stay prompt-level, with the history as the backstop; (b) writes made by a job's allowlisted Bash scripts bypass the hook; (c) interactive sessions are held to `vault_writes:` by policy only; (d) two jobs with overlapping vault scopes running at once can share one commit; (e) `.vault-history.git` holds client data in plain git objects on this disk — gitignored, no remote, pushes refused, but it is one more local copy; (f) the Stop gate blocks on any open spine a session *named*; a walled job can no longer tick another run's spine, so it would stop only on the gate's second-pass release.
 - **Verdict:** pending — 7 days of headless runs (run-forensics BOUNDARY_BLOCKED with `job`, plus `scripts/vault_history.sh log --format='%an %s'`).
 - **Verdict (2026-11-19, verdict-judge):** pending — blocked: No evidence run ran replay_write_scopes.py or a vault_history log. arize-judge-efficiency's runs.jsonl.bak shows meeting-prep scope denials on 2026-10-27, but the path is truncated (output<pat...), so whether it was a legitimate output (refuted-if) cannot be told.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-10-22 — Run-forensics: UNCLASSIFIED closed by three taxonomy rules
 - **Trigger:** principal: "fix UNCLASSIFIED." Issue open on 2 runs / 7 d (linkedin-viral 10-22, vault-frontier 10-21); all-time unclassified share was 1.3%, under the 5% bar, so this was a recurrence trigger, not a broken taxonomy. Traces read for all five signatures on record:
@@ -583,6 +600,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Expected to fix (falsifiable):** UNCLASSIFIED on linkedin-viral/vault-frontier stays at 0 over their next 5 runs. A new unclassified signature in that window means the taxonomy is still missing a family, not that these rules failed: read it before re-editing.
 - **Verdict:** pending — run-forensics.
 - **Verdict (2026-11-17, verdict-judge):** pending — blocked: UNCLASSIFIED shows regressed on 11-08 and 11-15 (domain fetch blocks, a new signature), but no run gives per-job hit counts for linkedin-viral/vault-frontier inside their next 5 runs after 10-22.
+- **Verdict (2026-12-09, verdict-judge):** **partial.** None of the five fixed signatures recurred, but vault-frontier shows UNCLASSIFIED in 3 of its next 5 runs (10-26, 10-27, 10-29; ripgrep-rejected-pattern Grep, a new signature), so 'stays at 0' did not hold; the entry says a new signature is a taxonomy gap, not a rule failure. Evidence: `output/.runs/_forensics/runs.jsonl`.
 
 ## 2026-10-22 — run_agent.sh: caffeinate -i around every claude -p run (fixes INFRA)
 - **Trigger:** principal: "Fix Infra." Read the traces, not just the counts: both of this week's two INFRA hits (idea-engine 2026-10-20T12:47Z, 20.9 min/25 turns/$0.86 before failing; daily-intel 2026-10-22T05:31Z, 10 min/42 turns/$1.70 before failing) had `auth_failed:false` and null `api_error_status`/`error`/`startup_failure_reason` — the ledger's own diagnostic fields were blind. The actual cause was in the job log, not the ledger: `output/daily-intel-briefing.log` line 329 reads "API Error: Your computer went to sleep mid-response." idea-engine's run left no log trace at all, consistent with the same mid-run sleep killing the process before its own completion-logging step. This is a Mac that sleeps overnight/midday, not a broken launchd environment (the fix_hint's second branch).
@@ -608,6 +626,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Verdict:** pending. **Falsifiable prediction:** on the next `living-plan` run where the user names a step in question (f), that step's `note` records at least one verifier verdict and, if it failed once, a visibly different second attempt — and the run's ledger (`output/.runs/_ledger/plan-runner.jsonl`) shows a `models` list including `opus` for the interrogate/plan-preview turns and `sonnet` for execution turns, with total `cost_usd` still under the $5 cap. If the ledger shows only `sonnet`, the CLI `--model` override isn't taking effect and needs a different mechanism.
 - **Verdict (2026-11-13, verdict-judge):** pending — blocked: None of the five runs is a living-plan run with a step named in question (f); the riseharness EVIDENCE.md notes plan-runner switched opus/sonnet on 10-18/19, but no run shows the flagged step's verifier note or a per-run cost under $5.
 - **Verdict (2026-11-25, verdict-judge):** pending — blocked: 20261121-research-to-vault is not a living-plan run with a step named in question (f); it shows no flagged-step verifier note, no plan-runner ledger models list and no per-run cost.
+- **Verdict (2026-12-07, verdict-judge):** pending — blocked: 20261205-leverage-two-things is a strategy/leverage-focus run, not a living-plan run; grep for living-plan, plan-runner, question (f) and opus finds no match, so no flagged-step verifier note, models list or per-run cost exists.
 
 ## 2026-10-10 (sf) — Strangler Fig suite v2: research refresh (4 technology skills)
 - **Trigger:** principal asked for an up-to-date web pass on the new Strangler Fig skills. Primary sources: Fowler bliki (rev. 2024-08-22), *Patterns of Legacy Displacement* catalog, Azure Architecture Center strangler-fig page (ms.date 2026-05-29), Thoughtworks *Legacy Modernization meets GenAI* (2024-09-24), Thoughtworks Radar Vol. 34 (April 2026), AWS Transform for mainframe blog.
@@ -692,6 +711,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
   - (c) If the ratchet plist is loaded, the first 4 weekly rows show HOLD/REGRESS that matches what actually happened in the vault.
 - **Verdict (2026-11-11, verdict-judge):** pending — blocked: No evidence run is a client deliverable or mentions evidence_lint/blockers (grep: 0 hits); reaction_tally (b) and ratchet weekly rows (c) are not in any of the five runs, so (a)-(c) stay untested.
 - **Verdict (2026-11-26, verdict-judge):** pending — blocked: The only evidence run (20261125-linkedin-ai-send-gate) is a LinkedIn post loop, not a client deliverable; grep finds no evidence_lint, blockers, reaction_tally or ratchet, so (a)-(c) stay untested.
+- **Verdict (2026-12-09, verdict-judge):** pending — blocked: The only evidence run (20261208-linkedin-viral) is a LinkedIn post loop; grep for evidence_lint, blockers, reaction_tally, ratchet and AUTH/UNCLASSIFIED finds nothing, so predictions (a)-(c) stay untested.
 
 ## 2026-10-09 — New shared module `autoresearch-loop` (between-run optimization contract)
 - **Trigger:** loop-placement review (`output/20261009-autoresearch-loop-map.md`). All four July autoresearch runs (`autoresearch/*-260706-*`) converged on judge or self-designed rubrics (Soul.md 96.3, proposal-challenger 95.3). None kept a re-runnable eval set, and none ran inside a STATE_ROOT or wrote a change-log entry. The LinkedIn composite-98.5 draft reached 288 impressions vs. a 1,078 archive mean, and proposal-challenger's real v4 fix came from a client sentence, not the judge loop. No rule said what a loop needs before it may start.
@@ -707,6 +727,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Expected to fix:** the next review flags every offered-but-excluded item as a critical gap, recommends a "client does / we do / not offered" mirror slide, treats client-owned outputs as named inputs, and explicitly retracts superseded findings instead of leaving them standing.
 - **Risk flagged:** (1) over-applying exclusions — a vague "we already have something" could be read as a hard exclusion and suppress a legitimate challenge; the Challenger lens (Trait 3) still permits pushing back on a scope cut, but the skill does not yet say how to balance the two. (2) Longer reading checklist adds review time on simple RFPs.
 - **Verdict:** pending — check on the next proposal-challenger run: does the review list exclusions before the gap analysis, and does it catch an excluded item if one is offered?
+- **Verdict (2026-12-10, verdict-judge):** **partial.** OFFER-INTERNAL.md ran a proposal-challenger pass with an 'Exclusion check' (licences, agents, roll-out out of scope) on an informal brief, but it follows the gaps and risks, not before them. No offered-but-excluded item or brief change occurred, so catch and retract are untested. Evidence: `output/.runs/20261209-redbull-itms-mvp-offer/OFFER-INTERNAL.md`, `output/.runs/20261209-redbull-itms-mvp-offer/RESPONSE.md`.
 
 ## 2026-10-05 — Harness audit fixes: write-guard traversal, unparseable frontmatter, stale public docs
 - **Trigger:** principal asked for a full check of the harness against its own rules. A scripted audit (frontmatter schema, INDEX/`_category.md` sync, related-link resolution, declared files) plus hook probes found: `write-boundary.sh` allowed `$REPO/../../x` and `../../x` (prefix match on an un-normalized path); 4 skills had YAML-invalid frontmatter (unquoted `description:` containing `: `), which also hid their `related:` links from any parser; `audience-of-one-report` mandated a bundled font that was never committed; the first SessionStart hook read INDEX.md by relative path; README still said "29 skills / 6 categories" (actual 62 / 7) and linked `Claude.md`, so the casing fix from 2026-07-25 never reached the public docs; HARNESSCARD named superseded models.
@@ -739,6 +760,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Expected to fix:** structured, reusable method for strategy-consulting asks (diagnosis → options → business case → decision memo) and for account planning / exec-conversation prep, instead of ad-hoc prose each time.
 - **Risk flagged:** (1) **Trigger collisions:** `strategy/competitive-intel` vs `sales/competitor-intelligence` and `sales/competitive-porter-teardown`; `strategy/assumption-audit` vs `sales/proposal-challenger` — overlapping triggers can dispatch the wrong skill. (2) Imported bodies were not adapted to Soul.md voice or the evidence gate; the 11 undeclared skills have no evidence column at all. (3) None of the 21 has been exercised on a real task in this repo yet — adoption, not measured value. (4) Count narrative in older entries ("56→59", "59→60", "60→61") was written against an uncommitted baseline; HEAD's INDEX still says 33 until this lands.
 - **Verdict:** pending — check on the first real strategy-consulting ask: does INDEX dispatch to one unambiguous skill, and does its output pass the evidence gate without hand repair?
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-10-01 — deliverable-index widened: binaries, input/, noise skips, whole-token links
 - **Trigger:** principal asked "are all output and input artefacts in the second brain?". Measured: all 269 output md/html were indexed, but **~190 binary deliverables were not** (64 top-level RFP-answer `.docx`, a pitch `.pptx`, PDFs, ~120 slide/diagram PNGs/SVGs incl. 4 project folders with no md at all) and **input/ was not bridged at all** (21 xlsx). Index also carried 7 notes for hidden `.build-*.html` intermediates. Exactly the miss the 2026-07-25 entry's risk (1) predicted.
@@ -755,6 +777,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Risk flagged:** (1) **The four-bucket classification can degrade into labelling.** Its value is in steps 5, 8 and 9 (quote both sides · name the client's own structural tensions · sweep for money in both directions); if a future run produces a tidy table of ✅/⛔ marks with no quoted contradictions, the skill has become bookkeeping. (2) **Step 13 stops before rewriting the drafts** — deliberate, since drafts carry intentional positions, but it means the reconciliation only pays off if the follow-up list is actually worked. An unworked list is worse than no reconciliation, because it creates a false sense that the answers have been handled. (3) **Step 8 (structural tensions) is the least mechanical step** and the one most likely to be skipped under deadline pressure; it is also where the priced risk lives. (4) Written from **one** case — the German-tender shape (formal Q&A pack, shortlist-gated disclosure, binding price sheet). A US-style RFP with a rolling Q&A addendum may need step 2 generalised.
 - **Verdict:** pending — **falsifiable prediction: on the next pursuit where a client issues answers mid-drafting, step 7 will fire at least once, i.e. at least one gate the run is holding open will be closed by a "you will receive this after the submission deadline" answer and converted to a stated assumption.** If step 7 never fires across two further pursuits, it is Client C-specific and should be demoted from a numbered step to a gotcha. Second check, on this same run: whether the 14 follow-ups actually get worked before submission in KW 39 — if they are not, risk (2) is confirmed and the skill needs a handoff mechanism, not more analysis steps.
 - **Verdict (2026-11-10, verdict-judge):** pending — blocked: 20261009-loops-build is a harness build run, not a pursuit with mid-drafting client answers; it only lists the skill in an INDEX baseline, so step 7 and the follow-up handoff are not exercised.
+- **Verdict (2026-12-10, verdict-judge):** pending — blocked: The ITMS MVP offer run is a post-green-light offer draft; no client answers arrive mid-drafting, no gate is held open, and the skill is not invoked, so step 7 and the follow-up handoff are untested.
 
 ## 2026-09-16 — The evidence gate was one-directional (register recall added to `_shared/evidence-gate.md`)
 - **Trigger:** Client C RFP run (`output/.runs/20260915-client-c-rfp/`, 59 answers, 89 sources). Answer **E11** recorded on 15.09. that *"the current member app is from Hero Workout, Stripe is used in the Klub-McFIT app"* — i.e. **at least two existing apps with separate user bases and separate payment wiring**. On 16.09. the MVP-scope answer (**F02**) and the mandatory scope-priorisation annex (**F20**) were both written on the premise of **a single** existing app to migrate from, and shipped that way. The register was right, complete, and unread. It was surfaced only when the principal's colleague remarked that the other apps and their user groups have to be integrated too. **Reading the referenced sibling answers would not have caught it** — the fact lived under a payment question, not under a scope question. Cost so far: rework on F01/F02/F20 and a new gate (G42); had it survived to submission it would have been a scope error in a mandatory annex.
@@ -895,6 +918,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Expected to fix:** v1 risk (3). The shared linter now gates these references (99 claims, `blockers=0`), and an [F] line without a footnote fails mechanically.
 - **Risk flagged:** the register is generated per line, so a line mixing a sourced fact with an unsourced inference passes on the fact's footnote. Lint precision is line-level, not claim-level.
 - **Verdict:** pending — unchanged from v1 (first real use). Still [U]: Bleu's final SecNumCloud qualification, and the référentiel version of OVHcloud's qualification.
+- **Verdict (2026-12-11, verdict-judge):** pending — blocked: The 20261210 KSW offer run states cloud-architecture was not opened, so it never used the verified references or the claims register the prediction concerns.
 
 ## 2026-10-10 — new `technology/app-architecture` skill
 - **Trigger:** principal (a technologist) asked for "the best app architecting skill", backed by web research. `cloud-architecture` covered infrastructure, but nothing covered the software's internal structure: modules, data ownership, stack, clients, identity, AI feature integration and quality foundations.
@@ -903,6 +927,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Risk flagged:** (1) **Routing overlap.** "microservices or monolith" and "ADR" are triggers in both this skill and `cloud-architecture`. The tie-break (software structure here, hosting there) lives in prose, not the index, so watch r230/r233. (2) **Concurrent agent skills.** `agent-architecture` and `multi-agent-platform` were being written by another session at the same time. The AI boundary (integration here, agent internals there) was set unilaterally and should be reconciled when those skills are indexed. (3) **Judgment thresholds.** ~500 tenants for schema-per-tenant, ≲1k jobs/s for a Postgres queue, CI ≤10 min and ASVS level mapping are [I] or [W], not measured. (4) **Stale facts.** Regulatory dates (CRA, EAA/EN 301 549, AI Omnibus) and framework status are a 2026-10-10 snapshot.
 - **Verdict:** pending — check on first real use (routing eval r233/r234, then one live design or review).
 - **Verdict (2026-12-04, verdict-judge):** pending — blocked: The 2026-12-03 security review run states app-architecture was matched in INDEX.md only, body not opened; the deliverable is a security/IP review, not an app design, so no scenario ranking, module table or fitness register was due. Routing r233/r234 not run.
+- **Verdict (2026-12-11, verdict-judge):** pending — blocked: The 20261210 KSW offer run is a sales deck and Azure diagram; grep for app-architecture finds no match, so no scenario ranking, module table or fitness register was due.
 
 ## 2026-10-10 — new `agent-architecture` + `multi-agent-platform` skills (technology)
 - **Trigger:** principal asked for "the best AI agent architecting skill" plus multi-agent platform/orchestration, grounded in the 2026-09/10 industrial agent-estate engagement and web research. The library had service-level agentic skills (`service-design/agentic-*`) but no technical skill for a single agent's harness or for an agent estate.
@@ -914,6 +939,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Verdict (2026-11-16, verdict-judge):** pending — blocked: 20261115-domain-agents-orchestration-research names both skills in its header, but it is a research report. It has no need-gate verdict, no determinism-boundary table and no model-swap status, so the done-when clause is not exercised.
 - **Verdict (2026-11-23, verdict-judge):** pending — blocked: 20261120-agent-prod-checklist uses agent-architecture only as a cross-check for a research checklist; it has no need-gate verdict, determinism-boundary table or model-swap status, so the done-when clause is unexercised.
 - **Verdict (2026-11-30, verdict-judge):** pending — blocked: Both 20261127 multi-agent runs are research reports; grep across them for need-gate, determinism boundary or model-swap finds no match, so no live agent or platform design exercises the done-when clause.
+- **Verdict (2026-12-11, verdict-judge):** **partial.** A client deliverable (agent architecture) carries need-gate, determinism table, lanes+levels and model swap listed open (§2, line 233). Not confirmed: firewall code and cost estimate skipped on purpose, no PASS/FAIL verifier record. Evidence: `output/.runs/20261210-redbull-itms-mvp-architecture/RESPONSE.md`, `output/20261210-redbull-itms-mvp-architecture-hypothesis-v1.md`, `output/.runs/20261210-interoperable-agents-guide/RESPONSE.md`.
 
 ## 2026-10-11 — console modes, plan interrogation, `vault-frontier-loop`, `client-follow-through`
 - **Trigger:** the principal said the console lacked a clear UX between room, plan and situation. They asked how to create more plans, wanted the AI to push them with hard questions before any research, and wanted a daily loop that expands the second brain from the web, improves meeting quality and reaches the client. Decisions: interrogation always on but skippable; the loop appends dated and cited; 5 topics / 30 web calls / $3 a day; client side = a new insight per meeting, a post-meeting follow-up draft and a client brief.
@@ -933,6 +959,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Verdict:** pending — check after the first week of loop runs and the next 3 plans.
 - **Verdict (2026-11-12, verdict-judge):** pending — blocked: 20261018-jarvis-one-page only edited living-plan to accept a voice-answered Interrogation section; none of the three runs is a plan run, a frontier-loop week or a meeting with new_insight, so skip rate, step edits and New-for-them counts cannot be tested.
 - **Verdict (2026-11-23, verdict-judge):** pending — blocked: 20261121-research-to-vault edits deep-research and living-plan skill text; it is not a plan run, a frontier-loop week or a meeting prep, and grep finds no interrogation, frontier or new_insight data to test skip rate or New-for-them counts.
+- **Verdict (2026-12-08, verdict-judge):** pending — blocked: The only evidence run, 20261207-083617-verdict-judge, is a prior judge run (RESPONSE.md, TASK.json, VERDICTS.json only); it holds no plan run, frontier-loop week or meeting with new_insight, so skip rate, step edits and New-for-them counts cannot be tested.
 
 
 ## 2026-10-12 — living-plan: plans can send their email deliverable
@@ -945,6 +972,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Verdict:** pending — next email plan.
 - **Verdict (2026-11-12, verdict-judge):** pending — blocked: Neither evidence run is an email plan: no PLAN.json send checkpoint, no gmail send and no message id appear in their RESPONSE/EVIDENCE files, so the send-checkpoint prediction is untested.
 - **Verdict (2026-11-25, verdict-judge):** pending — blocked: The evidence run (20261121-research-to-vault) edits living-plan for vault links but is not an email plan: no PLAN.json send checkpoint, Gmail send or message id appears in its RESPONSE.md or EVIDENCE.md.
+- **Verdict (2026-12-08, verdict-judge):** pending — blocked: 20261207-083617-verdict-judge is a judge run, not an email plan: it has no PLAN.json send checkpoint, Gmail send or message id, so the send-checkpoint prediction is untested.
 
 ## 2026-10-17 — living-plan v5: roles scoped by outcome, with "not" lines
 - **Trigger:** principal reviewed Rozdolskyi, "How to Design Your First AI Agent Team" (Medium, 2026-03-31): scope roles by outcome rather than activity, give each a "what I don't do" line, and apply the "if X, then who?" test. The v4 roles were activity-scoped, and the skill's own example handed "Draft the position at a headline number" to `researcher`, a step that spans three roles.
@@ -954,6 +982,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Verdict:** pending — next 5 plans.
 - **Verdict (2026-11-12, verdict-judge):** pending — blocked: The evidence runs are console/webapp build sessions, not plans; they contain no PLAN.json step owners, so analyst share, researcher step titles and owner reassignments over the next 5 plans cannot be measured.
 - **Verdict (2026-11-25, verdict-judge):** pending — blocked: 20261121-research-to-vault is a skill/agent edit session, not a plan run; it records no PLAN.json step owners, so analyst share, researcher step titles and owner reassignments over the next 5 plans cannot be measured.
+- **Verdict (2026-12-08, verdict-judge):** pending — blocked: 20261207-083617-verdict-judge records no PLAN.json step owners (it is a judge run reporting 5 x blocked), so analyst share, researcher step titles and owner reassignments over the next 5 plans cannot be measured.
 
 ## 2026-10-17 — daily-intel-briefing v2: two-host briefing podcast
 - **Trigger:** principal asked for the daily briefing as a podcast with two voices: "super accurate", a discussion to dive into each topic, playable on the phone with the current setup.
@@ -971,6 +1000,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Verdict (2026-11-12, verdict-judge):** pending — blocked: Only one episode run (20261023) is offered against a 5-episode prediction; its spine ticks a fact pass and check OK but records no MP3 path, no 10-claim spot-check tally and no ledger cost, so none of the three clauses is testable.
 - **Verdict (2026-11-30, verdict-judge):** pending — blocked: One episode (20261130) against a 5-episode prediction; its spine records podcast.json, fact pass and check OK, but no MP3 path, no 10-claim spot-check tally and no ledger cost (grep for mp3/spot-check/cost: no match).
 - **Verdict (2026-12-03, verdict-judge):** pending — blocked: Two episodes (20261201, 20261202) against a 5-episode prediction; spines name only podcast.json outputs, no MP3 path and no 10-claim spot-check tally; cost is a self-estimate (~$0.70, ~$0.80), not the briefing-podcast.jsonl ledger.
+- **Verdict (2026-12-07, verdict-judge):** pending — blocked: One episode (20261204) against a 5-episode prediction; its spine names only output/briefings/2026-12-04.podcast.json, fact pass and check OK; grep for mp3, spot-check and cost finds no match, so no MP3, 10-claim tally or ledger cost is recorded.
 
 ## 2026-10-18 — reading-pages v1: five fixed HTML templates; four producers migrated
 - **Trigger:** principal wants the webapp to be where people read briefings, research and anything else, as HTML, with "max 5 templates that are filled and never recreated" and output kept separate from design. Baseline: the 17 hand-built HTML deliverables in `output/` each carry their own inline CSS (29–98 rule lines), and agents rebuilt the look on every run.
@@ -986,6 +1016,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Verdict (2026-11-25, verdict-judge):** pending — blocked: agent-prod-checklist writes a checklist to output/research/ but its spine and evidence never mention page.py check, attempt counts or briefings/; research-to-vault produces no deliverable. The 5 deliverables + 5 briefings window and the <style> grep stay untested.
 - **Verdict (2026-11-30, verdict-judge):** pending — blocked: Only neurosymbolic-ai records 'page.py check OK + render', with no attempt count; the multi-agent runs never mention page.py; the podcast run names briefings/2026-11-30.podcast.json, not the .md; the 5+5 window and <style> grep stay untested.
 - **Verdict (2026-12-03, verdict-judge):** pending — blocked: Both evidence runs are podcast runs naming output/briefings/<date>.podcast.json, not the .md; neither produces a research or plan deliverable, records a page.py check attempt count, or runs the <style> grep, so no clause is testable.
+- **Verdict (2026-12-07, verdict-judge):** pending — blocked: The only evidence run is a podcast run naming output/briefings/2026-12-04.podcast.json, not the .md; it produces no research or plan deliverable, and grep for page.py and <style finds no match, so no clause is testable.
 
 ## 2026-10-18 — living-plan v9 + console Library: plans built on picked deliverables
 - **Trigger:** principal wants the console to be a research place: browse and revisit every deliverable, find one by natural language, and pick several as the base for a new plan.
@@ -996,6 +1027,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Risk flagged:** (a) Ask costs a Haiku call (~17 s, ~25k input tokens) per query on the employer seat; if it becomes the default search habit, add a cache by query. (b) The catalog depends on `deliverable-index` being run; a new deliverable is invisible until it is (console tasks run it on `done`; other producers don't). (c) Old sources carry stale numbers; the re-check rule may be skipped under budget pressure.
 - **Verdict:** pending — next 3 Library-started plans.
 - **Verdict (2026-11-26, verdict-judge):** pending — blocked: 20261121-research-to-vault is a skill/script edit run, not a plan started from Library picks; grep finds no Library, ## Sources or kind: deliverable receipts, so none of the three clauses can be measured.
+- **Verdict (2026-12-08, verdict-judge):** pending — blocked: 20261207-083617-verdict-judge is a judge run, not a plan started from Library picks; it has no ## Sources, kind: deliverable receipts, interrogation questions or web-call counts, so none of the three clauses can be measured.
 
 ## 2026-10-18 — slack-intel v1: hourly Slack watch → new-knowledge digest
 - **Trigger:** principal wants the Chief of Staff to read five Futurice channels every hour, keep only new knowledge, and brief them with added research; init with the last 20 posts per channel. Decisions: into the vault, weekdays 08–20, one digest per run, light research.
@@ -1017,6 +1049,10 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Verdict (2026-11-26, verdict-judge):** pending — blocked: The idea-engine runs are from 2026-11-20, outside the first-2-weeks window; grep across them finds no keep/dismiss record, and they log ideas written, not keep rate, ideas per hourly run, cost or a LinkedIn spot-check.
 - **Verdict (2026-11-30, verdict-judge):** pending — blocked: The five idea-engine runs are from 2026-11-27, outside the first-2-weeks window; grep across them finds no keep/dismiss record, and they carry no ideas-per-run rate, cost or LinkedIn confidentiality spot-check.
 - **Verdict (2026-12-03, verdict-judge):** pending — blocked: The five idea-engine runs are from 2026-12-01, far outside the first-2-weeks window; grep finds no keep/dismiss record, ideas-per-run rate, per-run cost or LinkedIn confidentiality spot-check in their spines or RESULT.json.
+- **Verdict (2026-12-07, verdict-judge):** pending — blocked: The five idea-engine runs are from 2026-12-04, far outside the first-2-weeks window; spines tick only ideas written and ideas.py check OK, and grep finds no keep/dismiss record, cost or LinkedIn spot-check.
+- **Verdict (2026-12-09, verdict-judge):** pending — blocked: The five idea-engine runs are from 2026-12-08, far outside the first-2-weeks window; grep finds no keep/dismiss record, ideas-per-run rate, per-run cost or LinkedIn confidentiality spot-check in them.
+- **Verdict (2026-12-11, verdict-judge):** pending — blocked: The five 2026-12-10 idea-engine runs hold only RESPONSE.md and RESULT.json; grep for keep, dismiss, cost and acknowledged finds no match, and they sit outside the 2-week window.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-10-18 — idea-engine v2: Ideas as their own console place, handled like mail
 - **Trigger:** principal wants ideas separate from Library and handled like mail: acknowledge, dive deeper, ask questions, or twist and dive deeper.
@@ -1030,6 +1066,10 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Verdict (2026-11-26, verdict-judge):** pending — blocked: The five 2026-11-23 idea-engine runs only write new ideas; grep across all five finds no acknowledged/diving status, Q&A or Twists append, or ask latency, so none of the three 2-week rates can be measured.
 - **Verdict (2026-11-30, verdict-judge):** pending — blocked: The five 2026-11-27 idea-engine runs only write new ideas; grep across all five for acknowledged, diving, Q&A, Twists or latency finds no match, so none of the three 2-week rates can be measured.
 - **Verdict (2026-12-03, verdict-judge):** pending — blocked: The five 2026-12-01 idea-engine runs only write new ideas; grep for acknowledged, diving, Q&A, Twists or latency matches only TASK.json input text and one RESULT.json 'cost line' phrase, so none of the three 2-week rates can be measured.
+- **Verdict (2026-12-07, verdict-judge):** pending — blocked: The five 2026-12-04 idea-engine runs only write new ideas; grep across all five for acknowledged, diving, Q&A, Twists or latency finds no match, so none of the three 2-week rates can be measured.
+- **Verdict (2026-12-09, verdict-judge):** pending — blocked: The five 2026-12-08 idea-engine runs only write new ideas; grep across them for acknowledged, diving, Q&A, Twists, latency or dismiss gives 0 matches, so none of the three 2-week rates can be measured.
+- **Verdict (2026-12-11, verdict-judge):** pending — blocked: The five 2026-12-10 idea-engine runs only write new ideas; grep for acknowledged, diving, Q&A, Twists and latency finds no match, so none of the three rates can be measured.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-10-18 — JARVIS phases 0–2: meeting shield, native push-to-talk, room mode, voiceprint
 - **Trigger:** principal chose direction B (JARVIS) and asked to "challenge the UX heavily". Spec v0 was attacked by five independent critics (voice, privacy/German law, principal day-3, HCI, systems); spec v1 (`output/20261018-jarvis-spec-v1.md`) answers about 60 findings. Hard requirements: respect calendar AND ad-hoc meetings (Google Meet, Slack huddle); voice-first; hands-off.
@@ -1055,6 +1095,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Risk flagged:** (a) the model may forget or misformat directives → stage doesn't follow the talk (fallback: click); (b) challenge friction on small asks if the model over-applies "plan is default"; (c) voice-asked questions are less vault-grounded than plan-runner's; (d) autostage switching while you read (guarded: 20 min hold, never while typing); (e) redirects are a noisier teaching signal than explicit quadrant ratings.
 - **Verdict:** pending — 2 weeks of use.
 - **Verdict (2026-11-27, verdict-judge):** pending — blocked: The only evidence run, 20261121-research-to-vault, is a research-to-vault run; its files show no voice-started plan, no ## Interrogation item, no stage/rate directive and no menu-open count, so none of the four clauses can be tested.
+- **Verdict (2026-12-08, verdict-judge):** pending — blocked: 20261207-083617-verdict-judge is a judge run; it shows no voice-started plan, no ## Interrogation item, no stage/rate directive output and no menu-open count, so none of the four clauses can be tested.
 
 ## 2026-10-18 — Console speech: full on the tab, hold + ping off the tab
 - **Trigger:** "I ask and then the rest is text… when I am on the tab just talk." Cause verified: room OPEN (MacBook speakers), so the room filter dropped every sentence naming a vault entity (e.g. "Lasers4MaaS") after one "Details are on screen."
@@ -1128,6 +1169,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Risk flagged:** (a) the regex can miss a future wording of the auth error → falls back to INFRA (the old behavior), visible in the daily report; (b) false matches limited to failed runs (exit ≠ 0), so an agent merely writing about API keys cannot raise it; (c) launchd notifications may be suppressed by Focus mode, so the pill is the reliable surface.
 - **Verdict:** pending — next login expiry.
 - **Verdict (2026-11-17, verdict-judge):** pending — blocked: No evidence run records a real login expiry after 10-20 with notification/pill timing or outage length; riseharness only counts 1 AUTH_EXPIRED among 16 never-ran runs, with no date to tie it to the alarm.
+- **Verdict (2026-12-09, verdict-judge):** pending — blocked: runs.jsonl holds one AUTH_EXPIRED run (idea-engine, 2026-10-22, failed) with no notification, pill or outage-length record; auth-expiry.json is a different file (expires 2026-12-11). No later real login expiry exists to time against the <2 h claim.
 
 ## 2026-10-20 — Run-forensics: BOUNDARY_BLOCKED attributed to the Headless shell rule (no new edit)
 - **Trigger:** principal: "BOUNDARY_BLOCKED" (6 runs / 5 jobs, open).
@@ -1146,6 +1188,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Risk flagged:** (a) a verified fix is now judged only on the jobs it covered: a job outside `fix.jobs` that starts hitting the code shows up in the issue's `jobs`/`runs` but raises no pill (the old code caught that only by accident, through the same window bug); (b) a slipping fix stays `fixing` indefinitely, because `bad_after` is cumulative since the fix, so read `after fix N/M` rather than waiting for `verified`.
 - **Verdict:** pending — run-forensics (next 7 reports).
 - **Verdict (2026-11-17, verdict-judge):** pending — blocked: Only one post-change report is documented (10-22 rerun, PATH_MISS regressed on 2/19, share_before not shown); no evidence run covers the next 7 daily reports or compares each regressed issue's post-fix share to half its share_before.
+- **Verdict (2026-12-10, verdict-judge):** pending — blocked: The idea-engine run only skimmed a run-forensics report; its RESPONSE.md and RESULT.json hold no issue state, share_before or post-fix hit share, and no series of 7 daily reports is documented.
 
 ## 2026-10-22 — Run-forensics: verification window scaled to the pre-fix rate, judged per model
 - **Trigger:** principal approved build 1 of `output/20261022-riseharness-jarvis.md` ("Scale the verification window").
@@ -1158,6 +1201,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Risk flagged:** (a) codes rarer than ~7% never auto-verify; their verdicts cost a human trace read; (b) when the `sonnet` alias moves, every fixed issue on sonnet jobs drops to `fixing` at once (intended, but noisy); (c) a run that used two non-haiku models (plan-runner opus + sonnet) is assigned the alphabetically first one.
 - **Verdict:** pending — run-forensics (next 14 reports).
 - **Verdict (2026-11-18, verdict-judge):** pending — blocked: The evidence runs are research/build sessions. The only forensics trace (20261115 EVIDENCE S10) says most fixes are re-verifying after the model swaps; none lists an issue's share_before and runs_after at verification or BOUNDARY_BLOCKED's state.
+- **Verdict (2026-12-10, verdict-judge):** pending — blocked: The idea-engine run records no issue's share_before, runs_after or verified status, and no BOUNDARY_BLOCKED state; the 14-report window cannot be checked from it.
 
 ## 2026-10-22 — Run-forensics fix step v5: paired runs, can/already revision, precedent search, refuted-if / fires-on-stable
 - **Trigger:** principal approved build 2 of `output/20261022-riseharness-jarvis.md` ("Upgrade the fix step").
@@ -1170,6 +1214,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Risk flagged:** (a) cost: 2–4 searches and extra trace reads per fix; (b) `pair`'s divergence index compares tool names only and misleads if read as a diagnosis (step 1 says so); (c) the reference can be a clean run that never reached the failing site (the STALE_EDIT reference did no edits in that window).
 - **Verdict:** pending — next 3 fixes.
 - **Verdict (2026-11-18, verdict-judge):** pending — blocked: None of the five evidence runs is a run-forensics fix done under the v5 protocol; no run records a paired reference run, a can/already verdict or a precedent search, so the next-3-fixes prediction cannot be tested.
+- **Verdict (2026-12-10, verdict-judge):** pending — blocked: The idea-engine run is not a run-forensics fix; it records no paired reference run, can/already verdict or precedent search, so the next-3-fixes prediction has no test case.
 
 ## 2026-10-22 — Harness-side trace: hook decision log + Harness Handbook
 - **Trigger:** principal approved build 3 of `output/20261022-riseharness-jarvis.md` ("Log hook decisions").
@@ -1274,7 +1319,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Addendum 2026-10-31 — iMessage list:** principal asked Jarvis to text the created podcast titles and topics. `learn_podcasts.py` `notify()` sends `• <topic>: <title>` + failed count via `webapp/push.py` once per day (`learn/notified`), only once nothing is generating; the first exception to push's count-and-kind-only rule (2026-10-27), scoped to public-research titles and gated by `outbound_gate` (count-only fallback). Verified with the send stubbed: one message on two calls, flagged title → count-only. Not verified: delivery to the phone from launchd. Refuted if a title carrying employer or client content ever goes out.
 
 - **Addendum 2026-10-31 — reply to play:** the iMessage list is numbered; new `webapp/listen.py`, called first in `server.py` `texted()`, plays an episode on the Mac via afplay for `play <n|words>` (a bare `<n>` only on the list's day) and `stop`, without the model; it refuses while the meeting shield has speech off. Verified with afplay and send stubbed (number, words, out of range, failed episode, stop twice, ordinary text passes through, bare number on another day passes through, shield). Not verified: the running console has not been restarted, and `output/webapp.log` shows no `inbox:` line, so whether the iMessage watcher runs (Full Disk Access) is unconfirmed.
-
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-10-31 — Harness upgrade scout: daily proposals, approved in Plans, built on a branch
 - **Trigger:** principal asked for a daily check whether new research, concepts or technology can improve the Jarvis console and the setup, with a plan of improvement to check and approve. Choices: proposals in the console Plans tab; Go builds on a branch (never merges); scope = Claude Code/SDK/MCP releases, harness research, console UX & voice, own run failures.
@@ -1290,6 +1335,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Risk flagged:** `webapp/` is untracked and the checkout carries ~100 uncommitted files, so `prepare` snapshots them as the branch's base commit (~2.6 MB) and `apply` lays only the builder's diff onto the checkout as uncommitted edits (`git apply --check` first). Edits made to the same files between Go and apply make `apply` refuse. Verified: snapshot matches the live `webapp/tasks.py`; apply → file lands, close removes worktree + branch.
 - **Verdict:** pending — first 10 weekday runs from 2026-11-02.
 - **Verdict (2026-11-27, verdict-judge):** pending — blocked: Only 4 of the 10 weekday scout runs are in evidence (1+1+3+2 = 7 proposals, 1.75/run so far; clause b is over 10 runs). No decisions.jsonl approval, built-branch verify result, rejection rate or scout cost p95 appears, so a, b, c and the refuted-if can't be judged.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-10-31 — BAD_INPUT: Glob/Grep gone, WebSearch/WebFetch deferred in Claude Code 2.1.x
 - **Trigger:** run-forensics BAD_INPUT open, 32 runs / 99 hits in 14 days, no fix. Since 2026-10-28: role-scout 48× `No such tool available: WebFetch`, substack-watch 6×, ng-letters 3×; researcher 12×, nlm-distill 5×, linkedin-viral 2× `Glob`/`Grep`. Verified on CLI 2.1.310: a headless haiku run has no Glob (ToolSearch finds none); WebSearch/WebFetch are deferred on sonnet: role-scout loaded only `select:WebSearch`, then called an unloaded WebFetch, and the CLI's error pointed at a `web-fetch` subagent that does not exist in a fresh run. Loading `select:WebSearch,WebFetch` first fetched example.com cleanly after a WebSearch (sonnet, role-scout agent file). Repeated `--allowedTools` flags merge.
@@ -1351,6 +1397,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Matched baseline:** ledger means per job on claude-sonnet-5-5 2026-10-26..31 (e.g. daily-intel $0.60/29 turns, mail-triage $0.22/8, meeting-prep $0.58/30); suite 20261101-120556 (no addendum, default effort).
 - **Risk flagged:** the effort sweep ran on the regression probes, which are short and did not separate effort levels (cost and pass rate within noise), not on real jobs (side effects). The pins are Anthropic's starting points for long unattended runs, not measured per job. Per-job quality probes are still missing.
 - **Verdict:** pending — run-forensics report and ledger 2026-11-08.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-01 — Per-job quality floors: daily-intel and meeting-prep measured against their own skills
 - **Trigger:** the model-aware-harness entry above flagged "per-job quality probes are still missing". After the Sonnet 5 → 5.5 switch, mean cost per run fell 40–75%, and nothing measured whether the jobs still did their work. A person had already caught daily-intel shipping 1-item briefings (floor prose added 2026-10-31).
@@ -1392,6 +1439,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
   - The daily-intel Sonnet 5.5 medians mix the old 3-section scope with one run on the new 10-section scope.
   - Transcripts log most tool calls twice, so forensics' own step-code occurrence counts and `pair` timelines are inflated. That is flagged, not fixed here.
 - **Verdict:** pending. Read the run-forensics report on 2026-11-08: daily-intel holds its floors on the new scope, and the meeting-prep document floor gets the principal's call (mechanism, or the skill drops "read the file").
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-02 — Team onboarding kit v2: a capped core path, a plain-language glossary, Go deeper for the rest
 - **Trigger:** the first real use: a v1 kit for a 3-person sprint team, shared 2026-11-01. Both non-lead recipients gave feedback (the run's `FEEDBACK.md`):
@@ -1414,6 +1462,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
   - The plain-language read found 15 + 13 items. The real ones were fixed and the page-text-only false positives ignored.
 - **Risk flagged:** the glossary is hand-written from the sources, so a wrong definition would teach a wrong concept. Every line here was taken from the run's own concept and plan documents. The recipients' answers to the feedback questions are the check.
 - **Verdict:** pending. Check on the recipients' replies to "3 unclear statements + what you skipped" (asked at hand-over of v2), and again on the next kit.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-02 — Skill Library Maintenance v7: Agent Skills spec export + exportability lint
 - **Trigger:** a benchmark of an outside org's skill marketplace (`output/20261102-futurice-skill-library-benchmark.md`) found this library invisible to native skill loaders. The display title sits in `name:` (spec: slug == folder), trigger phrases live in a key no loader reads, and 13 custom top-level keys are rejected as errors by Anthropic's `quick_validate.py` and by `skills-ref`. The principal approved a lint rule + conversion script, reviewed on 5 skills first.
@@ -1424,6 +1473,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Matched baseline:** n/a (no model in the loop; deterministic converter).
 - **Not decided:** in-place migration of the 149 sources versus export-only. Code impact of in-place is one script (`lint_frontmatter.py`); policy text in Charter §6, README, `_template` and the agent files names `vault_writes:` and would need the new path.
 - **Verdict:** pending. Check on the first real upload of an exported skill.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-09 — Multi-Agent Platform v3: worked example for registry and caps
 - **Trigger:** the principal approved turning the registry fields and the caps formula from the AI-team gap build (entry above) into a worked example in `technology/multi-agent-platform`.
@@ -1432,6 +1482,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Refuted if:** the next such run again proposes budgets as round guesses, or a registry without `stop_when` and `evals`.
 - **Fires on stable:** reference-only; no script and no routing change.
 - **Verdict:** pending. Check on the next use of `multi-agent-platform` in design or review mode.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-15 — Domain agents: seven domain profiles, `extends:` for jobs, scoped chat subagents
 - **Trigger:** the principal decided to split the setup into domain agents: 7 merged domains, usable both as chat subagents and headless, with the jobs folded under them, each writing its own vault notes. Run-forensics over 1,462 runs: `SKILL_MISROUTE` 63; `PERM_BLOCKED` 155 and `QUALITY_FLOOR` 127 are not addressed by this change; `NO_HANDOFF` 1.
@@ -1442,6 +1493,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Preserves:** `scripts/check.sh` green on the branch. Run-forensics regression suite on the live branch 2026-11-15: 5/5 probes pass^3 on claude-sonnet-5-5, same as the 2026-11-08 baseline (`output/regression/20261115-144235.tsv`, $2.15).
 - **Matched baseline:** n/a for the mechanism (deterministic). The misroute comparison is against the same jobs' own pre-change ledger rows.
 - **Verdict:** pending. Check 30 days after merge with `forensics.py` codes per job, split before and after the merge commit.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-18 — LinkedIn: tight ABT as the default arc + ABT guard + four lessons from one post loop
 - **Trigger:** the principal made tight ABT (And, But, Therefore; beats joined by therefore/but, never "and then") the go-to LinkedIn storytelling method and asked the setup to learn from the "AI that sleeps" post run (`output/.runs/20261118-linkedin-ai-sleeps-abt/`, 18 blind-judge files). Measured there: the beat-by-beat draft ran 279 words with 6 turns; the ABT rewrite at 200 words lifted composite 86.0 → 88.4; three "Imagine…" hooks held Story-over-Pitch at 3 in every round, and the principal's first-person hook moved it to 4 and passed all three gates (substance 9, pull 8, composite 96.8). A secondary search had merged two unrelated papers into "Stanford and Google".
@@ -1451,6 +1503,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Fires on stable:** the guard costs nothing (stdlib, no model). It will reject any otherwise-good draft over 200 words; the viral-scheduler's archive band was 60–220, so 201–220-word posts that used to pass now need a trim. Router eval unchanged (held-out recall@5 24/31, quiet 12/15); routing_eval held-out 41/46 → 42/46, train 58/63 unchanged; INDEX +367 chars.
 - **Matched baseline:** n/a for the guard (deterministic). The judge figures above are single rounds of 3 judges; the final +1/+1 sits within that noise.
 - **Verdict:** pending. Check on the next 3 LinkedIn drafts (scheduled Tue/Thu run or interactive).
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-21 — Jarvis research reaches the vault: a Vault step in deep-research and living-plan, back-links through `vault_links:`
 - **Trigger:** principal asked whether Jarvis research goes into the vault. It did not: researcher, researcher-deep and plan-runner were vault read-only, so 192 reports in `output/research/` and 25 plan deliverables reached the vault only as generated index cards in `notes/Deliverables/`, unlinked to any topic or person. November so far: 106 deep-research tasks (idea "Dive deeper") and 12 living plans (chat). Principal: "fill the gap as described" (run state `output/.runs/20261121-research-to-vault/`).
@@ -1461,6 +1514,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Preserves:** `scripts/check.sh` green (17 checks). Write guard probed live: the three agents may write `cbrain/projects/` and `cbrain/Clients/`, are denied `notes/`, `MOCs/`, `Home.md`. Indexer full dry-run: 1,352 deliverables, 0 new/changed (no drift on existing notes); fixture test: declared links added, missing and path-shaped names dropped. Router eval held-out recall@5 24/31, quiet 12/15 (unchanged); routing_eval held-out 42/46, train 57/63, the same as on the unedited INDEX. Regression suite (`regression.py`, pass^3) **not run**: it costs money, and none of its probes exercise these three console agents.
 - **Matched baseline:** n/a for the mechanism. The 6-of-10 rate is compared against 0 of 192 before.
 - **Verdict:** pending. Check after the next 10 finished console research tasks or plans: grep `cbrain/projects/` for `Via research [[` and the spines for `vault:`.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-21 — LinkedIn repositioning: AI-native + digital backbone, any sector; manufacturing becomes one proof domain
 - **Trigger:** the principal: posts must move them "in the direction of AI and digital general, not just manufacturing … build digital backbones and AI native companies, products". Chosen: content and target seat both move; manufacturing stays one proof domain; readers PE operating partners/boards, CTOs/CDOs/CIOs, CEOs/founders. Evidence: 2026-W47 review (`output/linkedin/weekly-review-2026-W47.md`): 56% IT/software/tech/consulting viewers, 2% manufacturing, harness post best of four.
@@ -1480,6 +1534,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Preserves:** canaries in the worktree on claude-haiku-5-5 ($0.04 total): with the jobs' `--allowedTools ... WebFetch`, the web-fetch route returned "Example Domain"; under `--agent research` with `CBRAIN_JOB=research` the top-level spawn passed and the nested Explore spawn was denied and traced. `scripts/check.sh` green (19/19) in the worktree and live; regression suite 5/5 probes pass^3 on claude-sonnet-5-5 (`output/regression/20261127-224842.tsv`).
 - **Matched baseline:** BAD_INPUT is compared with the same jobs' own steps from 2026-11-15 to 2026-11-27 (9.5% of runs). The mechanisms are deterministic.
 - **Verdict:** pending. Check 7 days after the live apply with `forensics.py report --days 7` and a grep of `hooks.jsonl` for `nesting-guard` and unscoped-subagent `write-boundary` denials.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-27 — Jobs hardening: one copy of the headless rules, BSD ls, a lock on vault_api
 - **Trigger:** the principal approved items 1, 2 and 4 of the re-measured open list (`output/20261127-multi-agent-frontier-harness-review.md` §6; spine `output/.runs/20261127-jobs-hardening/`). meeting-prep's PATH_PROBE rose from 2.1% to 10.7% of runs after 11-15, from GNU-only `ls` options on macOS (`--ignore=` ×9, `--sort=time` ×6, `--time-style` ×5 in 40 runs). The headless rule lived in 20 job files, so the same day's web fix had to edit 28 copies. `scripts/vault_api.py` read, inserted and wrote with no lock (domain-agents follow-up #4).
@@ -1489,6 +1544,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Fires on stable:** jobs that never had the Path and Edit rules (most of them) now get them, plus about 90 words of extra prompt per run. The stricter job variants now sit beside the generic rule, and the header says the stricter one wins. vault_api leaves one small lock file per note it ever wrote, under `output/.runs/_locks/`.
 - **Matched baseline:** PATH_PROBE against meeting-prep's own runs from 2026-11-15 to 2026-11-27. The lock is deterministic.
 - **Verdict:** pending. Check 7 days after the fast-forward with `forensics.py report --days 7` (PATH_PROBE, PERM_BLOCKED per job) and `grep -c "not written" output/.runs/_forensics/vault_api.jsonl`.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-27 — LinkedIn W48 review: account demographics are static, TOP POSTS parsed, moment-reuse and cadence checks
 - **Trigger:** the principal: "process [the 21–27 Nov export] and improve linkedin skills". Run state `output/.runs/20261127-linkedin-weekly-review/`. Three findings: (1) the account export's DEMOGRAPHICS sheet is identical across all nine exports from July to November (801 to 9,821 reached), so the account Buyer axis has been ER × ~1.37 since W28; (2) TOP POSTS holds exact per-post window counts, misread by hand in W47; (3) the 29 Oct send-gate moment opened two posts five days apart (1,854 then 316 impressions), and two weeks of 4–5 posts gave the two lowest ERs on record. The August proposal for a coverage-gap check (LinkedIn-Posts-Index, W34) had never been built.
@@ -1499,6 +1555,7 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Preserves:** `--coverage` on W47 and W48 exports: sums exact (1965/14, 5537/25). `viral_metrics.py` rerun: 66 rows, the 7 stubs blank. `py_compile` clean on both scripts.
 - **Matched baseline:** ER by week from `account-metrics.tsv` (W28–W31 0.84–2.31, W47 0.71, W48 0.45).
 - **Verdict:** pending. Check at the 2026-W51 weekly review.
+- **Verdict (2026-12-13, principal):** unverifiable — closed in bulk with every READY entry older than 14 days. The brake held the scout for 34 days while the judge returned `blocked`; the prediction was never tested, so this is not a confirmation (output/20261213-harness-usage-audit.md).
 
 ## 2026-11-28 — Fable advisor: opt-in per job, kill switch for the rest, two-job pilot
 - **Trigger:** the principal asked to research Fable as advisor and rebuild the setup to use it while staying cost-minded. Run state `output/.runs/20261128-fable-advisor/` (EVIDENCE.md has the sources). Anthropic's runs: Opus 5.5 `high` + Fable 5.1 advisor on agentic coding scored 90.1% vs 88.4% alone (edge of noise) at ≈ 2.1× the cost; the advisor fails when the executor rarely consults (Sonnet 5.5 at `high`: 0 of 20; GPQA: 0 of 198 at +25% cost). On this Mac, one consult cost $0.41 on a 40k-token context (canary-sonnet-fable.json), and Claude Code's total_cost_usd includes it.
@@ -1617,3 +1674,58 @@ One entry per edit made under the [[change-manifest]] module. Newest first. Verd
 - **Preserves:** `skill_router.py eval` unchanged (held-out recall@5 24/31, quiet-on-none 12/15; train 36/49, 8/14). "do a codebase review and tech debt assessment of the app" still routes to `app-architecture` first. `lint_frontmatter.py` errors=0, `spec_export.py check` errors=0. Regression before: `output/regression/20261206-125419.tsv` (5/5 pass^3); after: 5/5 pass^3 (`output/regression/20261206-130605.tsv`).
 - **Matched baseline:** none; first use.
 - **Verdict:** pending. Check at the next 3 gated changes and with the `code-cleanup` entry on 2026-12-20.
+
+## 2026-12-06 — New skill `strategy/hypothesis-issue-tree` + house additions to `narrative-builder` and `initiative-prioritizer`
+- **Trigger:** the principal asked to improve the skills with the repo MichaelRochonnn/mckinsey-bcg-consulting, then approved the proposal "build them as proposed". The repo was read at 3ca573be6ae3b216c959cbb865c4eaf7d62fd0bb (61 skills, about half in Chinese). It has no LICENSE and is a machine distillation of two books: Rasiel, *The McKinsey Way* (1999), and a McKinsey/BCG problem-solving book whose author was not identified. So no text was copied; the method deltas were written in house wording with the book credited. About 40 skills (career, travel, mentoring, team culture, acknowledgements) and those the library already covers (pyramid/SCQA, "what has to be true", 80/20 driver trees, impact × feasibility, 3C/market mapping, waterfall charts) were left out, and so were the QCD production tree and waterfall-chart skills.
+- **Files touched:** `strategy/hypothesis-issue-tree/{SKILL.md,references/expert-interviews.md}` (new); house-addition sections appended, imported bodies unchanged, in `strategy/narrative-builder` (elevator test, 24-hour content freeze, never bluff; version 2 → 3) and `strategy/initiative-prioritizer` (low-hanging-fruit trap, slicing high-impact slow work; version 1 → 2); `INDEX.md` (+1 row, 157 → 158); `strategy/_category.md`.
+- **Expected to fix:** (1) No skill took a fuzzy brief to a work plan: zero hits for "issue tree" or "hypothesis-driven" in the library. (2) Storylines had no 30-second test and no rule against late changes. (3) Prioritisations could fill a roadmap with quick, low-impact items.
+- **Refuted if:** (1) the first two `hypothesis-issue-tree` runs produce a tree that fails one of the step-4 MECE checks without the failure being fixed, or an analysis plan with a row lacking a kill result, or an empty "not doing" list on a tree with more than eight leaves; (2) the next `narrative-builder` output has a Core Message that does not pass the elevator test as written; (3) the next `initiative-prioritizer` roadmap carries a fast, not-high-impact item that neither unblocks a high-impact one nor sits under a capacity cap.
+- **Fires on stable:** a new skill and two new end sections; no imported Blueprint changed.
+- **Preserves:** `skill_router.py eval` unchanged (held-out recall@5 24/31, quiet-on-none 12/15; train 36/49, 8/14). Spot checks: "help me structure this problem as an issue tree, is it MECE?" → `hypothesis-issue-tree`; "build the board deck storyline…" → `narrative-builder`; "what has to be true for this investment case" → `assumption-audit`; "why are we not growing, find the bottleneck" → `growth-barriers`, `leverage-focus`. Known gaps, not caused here: "which projects matter most" routes to nothing (the same at HEAD in a clean worktree, although the 2026-12-05 entry reported it routing to `initiative-prioritizer`); a self-diagnosed brief ("the client says they need a new CRM, where do we start") does not reach the new skill.
+- **Matched baseline:** none; first use.
+- **Verdict:** pending. Check at the first two `hypothesis-issue-tree` runs and the next `narrative-builder` and `initiative-prioritizer` runs.
+
+## 2026-12-06 — Repo health pass: router phrase gate, Work mirrors of repo copies, idea-engine deliverable links
+- **Trigger:** the principal asked to check the repository and then "do all 6 that need attention". Run: `output/.runs/20261206-qm-team-share/`.
+- **Files touched:**
+  - `scripts/skill_router.py`: when the top row is unbacked (one shared word), lower rows with a whole trigger phrase of ≥ 2 content words on word boundaries are shown; before, one unbacked row silenced them ("which projects matter most" behind project-pack). Fresh review: two required findings fixed (one-word phrases like "draft a"; stale docstring), then approved (`children/review-router/RESPONSE.md`). Golden set (gitignored) gained r356–r360: two hits, three generic `none` rows.
+  - `vault-hygiene/deliverable-index/scripts/index_deliverables.py`: `copy_of_this_repo()` skips git worktrees of this repo and the exported qm skill pack when mirroring sibling repos into `notes/Work`. The run pruned 579 mirror notes (292 from the 2026-11-16 upgrade worktree, 287 from `cbrain-pr-judge`) and indexed 18 new deliverables; vault history 53c5327.
+  - `workflow-ops/idea-engine` SKILL v6 → v7: gotcha to link deliverables as `[[notes/Deliverables/<stem>]]` and only to existing notes.
+  - Vault content (vault-maintenance, declared `cbrain/*`): 4 initial-form person links re-linked with their visible text kept (b193778); 17 honest daily stubs by `gen_daily.py` (f5aa62b); 28 idea notes re-linked from the half path to the full path (80c54d3).
+- **Expected to fix:** vault ratchet REGRESS on 2026-11-30 (missing 52, broken files 165) caused by idea-engine half-path links, initial-form person links, missing daily notes and mirror notes of repo copies; one routing miss class.
+- **Measured right after:** ratchet HOLD, missing 15, broken files 16, recall PASS. Router eval: heldout recall@5 24/31, quiet-on-none 12/15 (unchanged); train 38/51, 11/17.
+- **Refuted if:** the next two weekly ratchets (Mondays 07:15) regress on concept/topic through new `[[Deliverables/…]]` half-path links from the idea engine, or the router injects on a generic prompt via a two-word phrase the principal flags as wrong (reviewer FYI: `last week`, `put together`, `help me get to`, `run my week` are candidates to reword in INDEX).
+- **Preserves:** `scripts/check.sh` green; deliverable-index rerun reports 0 new/changed (idempotent).
+- **Verdict:** pending. Check at the 2026-12-07 and 2026-12-14 ratchet rows.
+
+## 2026-12-08 — Self-improvement loop fences: send gate blocks on hook failure, judge evidence rule, judge model, frozen hook tests
+- **Trigger:** the principal approved the S batch from `output/research/20261208-harness-loops-frontier.md` (proposals 1 to 4). Run: `output/.runs/20261208-harness-loops-frontier/`.
+- **Files touched:** `.claude/settings.json` (send-gate hook `onFailure: "block"`); `_shared/scripts/verdict_sweep.py` (verdict-judge and harness-upgrade-scout runs count only for `harness-upgrade-scout` entries); `.claude/agents/verdict-judge.md` (pins `claude-sonnet-5-5`, effort high; the scout stays on `claude-opus-5-5`); `workflow-ops/harness-upgrade-scout/scripts/upgrades.py` (verify refuses edits or deletions of existing `.claude/hooks/tests/` files); `[[harness-upgrade-scout]]` SKILL v7 → v8; tests: `send-gate.test.sh` (+1 config case), new `verdict-sweep.test.sh`, new `upgrade-verify.test.sh`.
+- **Expected to fix:** (1) A send-gate hook that could not start let the send through. Probed on CLI 2.1.332: without the flag a Bash hook pointing at a missing script let `touch` run; with it the call was blocked. (2) The judge returned 5 of 5 `blocked` daily, because earlier judge runs were its only "strong" evidence. The five entries judged on 2026-12-08 now read NO-USE-YET instead of READY. (3) The judge shared the scout's model. (4) The upgrader verified hook changes with tests on its own branch.
+- **Risk flagged:** (1) Sonnet 5.5 may judge less carefully than Opus 5.5. (2) READY is still 40, all backed by real job runs (idea-engine, role-scout and others), so the brake holds until the judge works through them at 5 a day. The six-week `unverifiable` expiry from the report was not built: nothing called for it yet.
+- **Refuted if:** (1) a verdict-judge run after 2026-12-08 cites another verdict-judge or scout run as evidence for an entry that does not touch `harness-upgrade-scout`; (2) READY is not below 10 by 2026-12-22, with the judge running every weekday, or more than half of the next 20 verdicts are `blocked`; (3) the principal overrides 2 or more of the next 10 Sonnet verdicts; (4) an upgrade branch lands with a modified existing hook test.
+- **Preserves:** `scripts/check.sh` all passed, `agent_registry.py check` OK. Each new test failed with its fix reverted (verdict-sweep 2 of 4, upgrade-verify 2 of 3, send-gate config case). Fresh review (`output/.runs/20261208-harness-loops-frontier/children/review/`): approve, no Critical or Required findings. Applied: `--no-renames` in `changed()` (a renamed test escaped the freeze; the rename case fails with it reverted), stubbed `regress` in the test, `all()` over send-gate entries, and the sweep docstring. Left open as Optional: verify runs hook tests only when `.claude/hooks/` changes, so a branch touching only `verdict_sweep.py` or `upgrades.py` relies on CI.
+- **Matched baseline:** judge runs 2026-12-04, 12-07, 12-08 (all 5 × `blocked`).
+- **Verdict:** pending. Check the judge runs through 2026-12-22 and the READY line in the scout log.
+
+## 2026-12-12 — Language pass: klartext-deutsch + plain-english, always-on via Charter §2
+- **Trigger:** the principal pasted a German style brief for a client proposal (no AI staccato, minimal contrast frames, no aphorisms, idiomatic German, headlines that state the benefit) and asked for it as a skill "das immer bei Texten angewendet wird", in German, plus an English version. Run: `output/.runs/20261212-*-sprachfassung/`.
+- **Files touched:** `Charter.md` §2 (new bullet **Language Pass**); new `content/klartext-deutsch/{SKILL.md,scripts/text_check.py}` (German body), new `content/plain-english/SKILL.md` (shares the script with `--lang en`); `INDEX.md` (+2 rows, 159 → 161); `content/_category.md`.
+- **Expected to fix:** texts for readers left the harness with the patterns the brief bans. Measured on the source deck text (OCR of the 28-slide v5 PDF): 6 contrast frames, 3 effect-"Und" openers, 2 stock phrases, 3 calques. The revised text v2: 0 on each.
+- **Risk flagged:** (1) the pass adds a step to every deliverable, also short mails; (2) the regexes give false positives on scope negations and bold labels, which a careless run could "fix" and so change an offer; (3) overlap with the open plain-voice proposal (memory `plain-voice-proposal`), whose structural targets stay separate.
+- **Refuted if:** in the next 5 German or English deliverables handed over, one ships without a `text_check` line in the handover, or a scope negation ("gibt nichts frei", "no build") gets removed by the pass, or the principal still flags a banned pattern the script lists.
+- **Fires on stable:** yes, on every text deliverable; cost is one script run (< 1 s) and a read of its hits.
+- **Preserves:** `scripts/check.sh` all passed; `skill_router.py eval` heldout recall@5 24/31, quiet-on-none 12/15 (unchanged), train 38/51, 12/17 (was 11/17). Spot checks: "überarbeite den Angebotstext auf deutsch, klingt nach KI" → klartext-deutsch; "polish the english in this proposal, it sounds like ai slop" → plain-english, proposal-challenger; "translate this deck to english" → plain-english; "write a linkedin post about agents" → LinkedIn skills only (the Charter rule, not routing, carries the pass there).
+- **Matched baseline:** none; first use.
+- **Verdict:** pending. Check at the next 5 text deliverables.
+
+## 2026-12-13 — Usage audit fixes: guards fail closed, breakfast delivery through Reminders, loops cut to what gets used
+- **Trigger:** usage audit (`output/20261213-harness-usage-audit.md`). The principal: no Jarvis interface; does not read meeting-prep notes or client-news briefs; wants the podcast list on the phone at breakfast and an evening pick of at most 4 topics; approved role-scout 1×/day, idea-engine throttle, guard hardening, unjamming the upgrade loop.
+- **Files touched:** `.claude/settings.json` (onFailure block on write-boundary, egress-guard, commit_guard, nesting-guard) + `.claude/hooks/tests/guards-fail-closed.test.sh`; new `daily-intel-briefing/scripts/wrapup.py`, `learn_podcasts.py` (`--sections`, `--no-notify`), `run.sh`; `meeting-prep-loop/scripts/sync.py` (`--evening`); `idea-engine/scripts/ideas.py` (`expire`), `Bases/Ideas.base`; launchd: daily-intel Sun–Thu 17:30, new `com.cbrain.daily-intel-wrapup` (21:30) and `com.cbrain.meeting-brief-evening` (18:00/18:40), meeting-prep-loop `--no-enrich`, client-news unloaded, role-scout weekdays 19:05, idea-engine weekdays 18:35, scout Mondays 17:30, console disabled; 33 READY entries closed `unverifiable`; skill docs + INDEX rows.
+- **Expected to fix:** (1) the podcast list reaching the phone at 08:46–11:17 instead of breakfast; (2) $151 in 3 weeks spent into console-only decision surfaces nobody opened; (3) a guard that crashes or times out letting the call through; (4) the scout braked for 34 days.
+- **Risk flagged:** a guard bug now stops jobs instead of passing them; the evening runs need the Mac awake at 17:30–21:30; Reminders/iCloud is a new path off the Mac (public titles through outbound_gate, employer items as counts); upgrade approvals have no surface until a VS Code route exists.
+- **Refuted if:** in the next 10 weekday mornings the "Podcasts ready" reminder fires after 07:30 on more than 2, or the principal reports not receiving it; or any job ledger shows a run blocked by a guard failure on a normal path; or headless spend over the next 14 days is not below the 14 days to 2026-12-13 ($245 for meeting-prep, client-news, idea-engine, role-scout, daily-intel).
+- **Fires on stable:** yes, every Sun–Thu evening and every guarded tool call.
+- **Preserves:** `scripts/check.sh` all passed; guard suites write-boundary 49, egress 15, nesting 9, commit 65, send-gate 20, guards-fail-closed 5; live probe: a crashing guard with onFailure block denied the call on CLI 2.1.332; repo canary (Write, Bash, WebSearch) passed.
+- **Matched baseline:** ledger 14 days to 2026-12-13 (agent_scorecard.sh 14).
+- **Verdict:** pending. Check after 10 weekday mornings.

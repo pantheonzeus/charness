@@ -3,6 +3,8 @@
 
   learn_podcasts.py <YYYY-MM-DD>            notebooks, sources, generate, wait, download (idempotent)
   learn_podcasts.py <YYYY-MM-DD> --dry-run  print what each notebook would get, change nothing
+  --sections a,b,c   only these learn packs (the evening pick, wrapup.py collect)
+  --no-notify        skip the iMessage list (wrapup.py delivers through Reminders instead)
 
 Reads the `learn` packs the daily-intel run wrote into output/briefings/<date>.json (one per section
 with items: a focus brief plus the public URLs the run researched). Per pack: a notebook
@@ -101,9 +103,9 @@ def notify(date, b, packs, state, out):
         marker.write_text(msg)
 
 
-def main(date, dry):
+def main(date, dry, only=None, quiet=False):
     b = json.loads((BRIEFINGS / f"{date}.json").read_text())
-    packs = b.get("learn") or []
+    packs = [p for p in b.get("learn") or [] if not only or p["section"] in only]
     out = BRIEFINGS / date / "learn"
     state_file = out / "state.json"
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
@@ -148,8 +150,9 @@ def main(date, dry):
 
     # Phase 2: wait for all, download each as it completes.
     deadline = time.monotonic() + WAIT
+    mine = {p["section"] for p in packs}   # with --sections, sections from earlier runs are left alone
     while True:
-        waiting = [s for s, st in state.items() if st.get("status") == "generating"]
+        waiting = [s for s, st in state.items() if s in mine and st.get("status") == "generating"]
         for sid in waiting:
             st = state[sid]
             try:
@@ -163,12 +166,12 @@ def main(date, dry):
             except (RuntimeError, subprocess.TimeoutExpired, ValueError) as e:
                 st["error"] = str(e)[-300:]   # transient: keep polling until the deadline
             save()
-        if not [s for s, st in state.items() if st.get("status") == "generating"] or time.monotonic() > deadline:
+        if not [s for s, st in state.items() if s in mine and st.get("status") == "generating"] or time.monotonic() > deadline:
             break
         time.sleep(POLL)
 
-    counts = {k: sum(st.get("status") == k for st in state.values()) for k in ("ready", "generating", "failed")}
-    if not counts["generating"]:
+    counts = {k: sum(st.get("status") == k for s, st in state.items() if s in mine) for k in ("ready", "generating", "failed")}
+    if not counts["generating"] and not quiet:
         notify(date, b, packs, state, out)
     print(f"Learning podcasts {date}: {len(packs)} topics · ready {counts['ready']} · still generating "
           f"{counts['generating']} (re-run to resume) · failed {counts['failed']}", file=sys.stderr)
@@ -179,4 +182,5 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if not a or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", a[0]):
         sys.exit(__doc__)
-    sys.exit(main(a[0], "--dry-run" in a))
+    only = a[a.index("--sections") + 1].split(",") if "--sections" in a else None
+    sys.exit(main(a[0], "--dry-run" in a, only, "--no-notify" in a))

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/Users/you/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+	</dict>
+	<key>Label</key>
+	<string>com.cbrain.drive-observer</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/you/.local/bin/uv</string>
+		<string>run</string>
+		<string>-q</string>
+		<string>/Users/you/GitHub/cbrain/resources/skills/workflow-ops/drive-observer/scripts/observer.py</string>
+		<string>tick</string>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>/Users/you/GitHub/cbrain/output/drive-observer.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/you/GitHub/cbrain/output/drive-observer.log</string>
+	<key>StartInterval</key>
+	<integer>120</integer>
+	<key>WorkingDirectory</key>
+	<string>/Users/you/GitHub/cbrain</string>
+</dict>
+</plist>

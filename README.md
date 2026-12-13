@@ -12,9 +12,10 @@ A configuration-as-code workspace for [Claude Code](https://claude.com/claude-co
 - **Guardrails in code, not in prompts.** Hooks check every write, web call and send: headless jobs write only inside their declared scopes, nothing is sent without your explicit yes and a confidentiality scan, and a commit guard keeps secrets and client names out of git.
 - **Memory that stays true.** An Obsidian vault holds long-term knowledge; a one-file-per-fact memory marks retired facts as superseded instead of reusing them.
 - **Scheduled agents**: briefings, mail triage and research loops run under launchd with pinned models, budgets and a run ledger.
+- **Breakfast delivery to your phone.** The briefing runs the evening before; you pick up to four topics in Apple Reminders, and one reminder with the episodes arrives at 07:00, even while the Mac sleeps.
 - **Domain agents**: seven of them (research, knowledge, sales, strategy, content, technology, design). Each sees only its own skill categories and is held to its own write scopes, whether the main session hands it work or it runs headless. Most scheduled jobs extend one.
 - **Delegation by file, one level deep.** A child agent gets its task as a file, with its constraints copied word for word, and writes its result to a file the parent reopens and checks. A hook stops a child from starting children of its own, and a child without declared scopes can't write the vault or the harness.
-- **A local console** for voice and chat, running on your Claude subscription.
+- **An optional local console** for voice and chat, running on your Claude subscription. Every decision it offers also works from a Claude Code session.
 
 **Quickstart** (built and tested on macOS; needs [Claude Code](https://claude.com/claude-code), Python 3.9+, [`uv`](https://docs.astral.sh/uv/) and `jq`):
 
@@ -147,7 +148,9 @@ Hook tests: every guard has a suite in [`.claude/hooks/tests/`](.claude/hooks/te
 
 **Scheduled jobs (launchd).** The loops — mail triage, meeting prep, chat intel, client news, daily-intel briefing, newsletter watches, vault frontier, idea engine, harness upgrade scout (with its verification brake), NotebookLM audio + distill, run forensics, the weekly spot-check sheet, the weekly vault ratchet, plus the Workspace MCP service and the console — run as `com.cbrain.*` jobs in `~/Library/LaunchAgents/`. The installed plists are user-machine config; the reference plists ship in each skill's `schema/` (or `scripts/`) folder, and loops tied to an employer's systems are declared in its pack (`python3 scripts/employer.py loops`). Logs land in `output/`.
 
-## The console (`webapp/`)
+## The console (`webapp/`), optional
+
+Nothing depends on it: staged tasks are answered with `uv run --with fastapi webapp/tasks.py answer <task-id> "<text>"` and triaged mail with `triage.py open` / `decide`, from any session.
 
 A local browser UI for running the harness by voice or chat. The conversation is one long-lived `claude -p` process started from the repo root, so it gets the full harness (Charter, Soul, hooks, memory, skill index), and it runs on your claude.ai subscription — the server strips `ANTHROPIC_API_KEY` from the child's environment.
 

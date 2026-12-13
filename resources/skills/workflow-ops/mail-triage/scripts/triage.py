@@ -13,9 +13,9 @@
    output/mail-triage/triage/<id>.json: know | action | answer, a summary, and a reply draft.
 4. Every few polls, open items whose thread you already answered in Gmail are marked replied.
 
-Sending is separate and only ever on your click in the console (`send`), with its own
+Sending is separate and only ever on your explicit say-so (`send`), with its own
 gmail.send token. Files and writers: index.json + state.json (this poller only),
-decisions.json (the console only), triage/ (the agent only).
+decisions.json (`decide`, and the console's mail view while it ran), triage/ (the agent only).
 
   uv run triage.py poll                              one poll (what launchd runs)
   uv run triage.py poll --no-launch                  ingest only
@@ -23,6 +23,8 @@ decisions.json (the console only), triage/ (the agent only).
   uv run triage.py check <id> [<id> ...]             validate triage files (the agent's done-gate)
   uv run triage.py auth-send                         one-time browser consent for gmail.send
   uv run triage.py send <id> --body-file F [--all]   send the approved reply in-thread
+  uv run triage.py open [--days 7]                   answer/action items with no decision yet (a VS Code session)
+  uv run triage.py decide <id> done|dismissed        record your decision; the next wrap-up (21:30) counts what is left
 """
 import argparse
 import base64
@@ -398,6 +400,31 @@ def send(mid, body, reply_all):
     print(json.dumps({"ok": True, "gmail_id": r.get("id"), "to": to, "cc": cc}))
 
 
+def open_items(days):
+    """Triaged answer/action mail of the last `days` days, not decided, not replied in Gmail, newest first."""
+    index, decided = load(INDEX, {}), load(DECISIONS, {})
+    since = (time.time() - days * 86400) * 1000
+    rows = []
+    for mid, e in index.items():
+        t = load(TRIAGE / f"{mid}.json", {})
+        if t.get("category") in ("answer", "action") and mid not in decided and not e.get("replied") and e.get("ms", 0) >= since:
+            m = load(MSGS / f"{mid}.json", {})
+            rows.append((e["ms"], t["category"], mid, m.get("company", ""), m.get("from_name") or m.get("from_email", ""),
+                         m.get("subject", ""), t.get("summary", ""), t.get("action", "")))
+    for _, cat, mid, comp, frm, subj, summ, act in sorted(rows, reverse=True):
+        print(f"[{cat}] {mid}  {comp} · {frm} · {subj}\n    {summ}" + (f"\n    action: {act}" if act else ""))
+    print(f"{len(rows)} open ({days} days)")
+
+
+def decide(mid, verdict):
+    if verdict not in ("done", "dismissed") or not (TRIAGE / f"{mid}.json").is_file():
+        sys.exit("decide <id> done|dismissed, for a triaged id")
+    d = load(DECISIONS, {})
+    d[mid] = {"action": verdict, "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "via": "cli"}
+    save(DECISIONS, d)
+    print(f"{mid}: {verdict}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -407,7 +434,13 @@ def main():
     sub.add_parser("auth-send")
     p = sub.add_parser("send"); p.add_argument("id"); p.add_argument("--body-file", required=True)
     p.add_argument("--all", action="store_true", help="reply all (minus you)")
+    p = sub.add_parser("open"); p.add_argument("--days", type=int, default=7)
+    p = sub.add_parser("decide"); p.add_argument("id"); p.add_argument("verdict")
     a = ap.parse_args()
+    if a.cmd == "open":
+        return open_items(a.days)
+    if a.cmd == "decide":
+        return decide(a.id, a.verdict)
     if a.cmd != "check":
         employer.require("mail", "google", "mail-triage")
     if a.cmd == "poll":

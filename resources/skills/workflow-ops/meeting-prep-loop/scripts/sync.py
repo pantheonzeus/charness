@@ -15,7 +15,9 @@
    one is already running or today's cap is spent.
 
   uv run sync.py                     one sync (what launchd runs)
-  uv run sync.py --no-enrich         sync + queue, launch nothing
+  uv run sync.py --no-enrich         sync + queue, launch nothing (launchd every 15 min since 2026-12-13)
+  uv run sync.py --evening           sync, then enrich only the next workday's meetings with an outside
+                                     attendee (launchd com.cbrain.meeting-brief-evening, Sun-Thu 18:00)
   uv run sync.py check <prep.json>...   validate enrichment results (the agent's done-gate)
   uv run sync.py harvest <run-dir>      write <run-dir>/HARVEST.md: vault, frontier and doc context per meeting
   uv run sync.py transcripts [days]     backfill Gemini notes + transcripts of meetings that ended (default 14 days)
@@ -325,7 +327,7 @@ def build_notes(events, src):
         print("\n".join(created) or r.stderr[-500:])
 
 
-def sync(enrich=True):
+def sync(enrich=True, evening=False):
     now = dt.datetime.now().astimezone()
     start, end = window(now)
     state = {"synced_at": now.isoformat(timespec="seconds"), "window": [start.date().isoformat(), end.date().isoformat()],
@@ -399,6 +401,12 @@ def sync(enrich=True):
             "fingerprint": fp, "mail": ev_mail, "docs": ev_docs, "status": status, "needs": needs,
         })
 
+    if evening:   # the evening brief: tomorrow's meetings with someone from outside the employer, nothing else
+        own = {d.lower() for d in employer.get("employer.domains", [])}
+        nxt = end.date().isoformat()
+        outside = {m["uid"] for m in state["meetings"] if m["start"][:10] == nxt
+                   and any(a.get("email") and a["email"].split("@")[-1].lower() not in own for a in m["attendees"])}
+        queue = [u for u in queue if u in outside]
     running = enrich_running()
     used = runs_today()
     launched = None
@@ -640,4 +648,4 @@ if __name__ == "__main__":
         done = capture_transcripts(evs, now)
         print("\n".join(done) or "nothing new", f"\n{len(done)} captured from {len(evs)} ended meetings")
         sys.exit(0)
-    sys.exit(sync(enrich="--no-enrich" not in sys.argv))
+    sys.exit(sync(enrich="--no-enrich" not in sys.argv, evening="--evening" in sys.argv))

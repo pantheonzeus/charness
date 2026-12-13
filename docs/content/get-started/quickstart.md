@@ -40,7 +40,7 @@ Try these to see the harness at work:
 ## Optional next steps
 
 - **Make it yours.** Rewrite `IDENTITY.md`, add an employer pack, remove skills you don't need. [Make it yours →](make-it-yours.md)
-- **The console.** `uv run webapp/server.py` opens a local browser UI for voice and chat at `http://127.0.0.1:8765`. It runs on your Claude subscription. ([webapp/README.md](gh:webapp/README.md))
+- **The console (optional).** `uv run webapp/server.py` opens a local browser UI for voice and chat at `http://127.0.0.1:8765`. It runs on your Claude subscription. Every decision it offers also works from a Claude Code session. ([webapp/README.md](gh:webapp/README.md))
 - **Mail and calendar.** Start the self-hosted Google Workspace MCP server: [resources/mcp/google-workspace.md](gh:resources/mcp/google-workspace.md).
 - **Scheduled loops.** Every loop ships a reference launchd plist in its skill's `schema/` folder. [Headless jobs →](../concepts/headless-jobs.md)
 

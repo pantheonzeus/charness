@@ -8,11 +8,12 @@ triggers: [next meeting, meeting prep, prep my meetings, who is in my next meeti
 tags: [workflow-ops, calendar, mail, meeting-prep, launchd, console, loop]
 related: ["[[vault-frontier-loop]]", "[[client-follow-through]]", "[[calendar-to-contacts]]", "[[mail-to-conversations]]", "[[person-dossier]]", "[[contact-meeting-capture]]", "[[morning-briefing]]"]
 status: active
-version: 9
+version: 10
 created: 2026-10-11
-updated: 2026-11-09
+updated: 2026-12-13
 modules: [file-backed-state, file-backed-handoff, evidence-backed-answering]
 scripts: [scripts/sync.py, scripts/drive_auth.py, ../../../../scripts/vault_api.py]
+schema: [schema/com.cbrain.meeting-brief-evening.plist]
 requires:
   tools: [uv, claude]
   auth: "Read-only Google tokens at ~/.config/calendar-to-contacts/token.json and ~/.config/mail-to-conversations/token.json (created by those skills' fetch scripts), plus optional read-only Drive at ~/.config/meeting-prep-loop/drive-token.json (scripts/drive_auth.py, once)"
@@ -28,7 +29,8 @@ vault_writes: ["cbrain/Clients/*", "cbrain/notes/[0-9]*", "cbrain/notes/Transcri
 - **Done when:** `sync.py check` prints `OK` for every meeting in TASK.json and every checkpoint in the run's `RESPONSE.md` is `[x]`.
 
 **Triggers/Context**
-- **Sync (no LLM):** launchd `com.cbrain.meeting-prep-loop` runs `uv run scripts/sync.py` every 15 minutes, and also at load/wake. It:
+- **Since 2026-12-13 (principal: the change-driven preps went unread, $457 in 60 days):** the 15-minute sync runs with `--no-enrich`, so calendar, meeting notes, contacts and transcript capture continue without an agent. Enrichment runs only from launchd `com.cbrain.meeting-brief-evening` (Sun–Thu 18:00 and 18:40, `sync.py --evening`), for the next workday's meetings that have an attendee outside the employer's domains, at most `BATCH` (4) per run. The breakfast reminder (`daily-intel-briefing/scripts/wrapup.py`) carries their count and a neutral Obsidian link, never a title.
+- **Sync (no LLM):** launchd `com.cbrain.meeting-prep-loop` runs `uv run scripts/sync.py --no-enrich` every 15 minutes, and also at load/wake. It:
   1. fetches today + the next workday;
   2. skips all-day, declined and solo events;
   3. creates missing meeting notes and contact stubs with `calendar-to-contacts/scripts/build_contacts.py` (idempotent);

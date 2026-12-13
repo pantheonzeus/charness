@@ -1,9 +1,9 @@
 ---
 id: role-scout
 aliases: [role-scout, job-scout, role-loop]
-name: "Role Scout — Fitting Roles Every 4 Hours, Pushed Until You Apply"
+name: "Role Scout — Fitting Roles Once a Day, Pushed Until You Apply"
 category: workflow-ops
-description: "Daily at 08/12/16/20 (launchd), a headless agent searches the public web for open roles that match the principal's private search profile, opens every candidate posting to check it is live, scores fit, and returns at most 5 new ones. They land in Jarvis as `role` items: a knock when new, and the same role comes back each day it stays unanswered (up to 3 days), naming the CV base to send. Jarvis 'done' marks it applied, 'drop' or 'noise' marks it skipped."
+description: "Weekdays at 19:05 (launchd; four runs a day until 2026-12-13, cut after 179 runs found 13 roles), a headless agent searches the public web for open roles that match the principal's private search profile, opens every candidate posting to check it is live, scores fit, and returns at most 5 new ones. They land in Jarvis as `role` items: a knock when new, and the same role comes back each day it stays unanswered (up to 3 days), naming the CV base to send. Jarvis 'done' marks it applied, 'drop' or 'noise' marks it skipped."
 triggers: [role scout, job alerts, find roles for me, ping me with jobs, fitting roles, job search loop, roles to apply to, push me to apply, open roles, job scout]
 tags: [workflow-ops, career, job-search, launchd, jarvis, loop]
 related: ["[[career-campaign-review]]", "[[linkedin-profile-headhunter]]", "[[idea-engine]]"]
