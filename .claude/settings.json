@@ -69,6 +69,7 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/send-gate.sh\"",
+            "onFailure": "block",
             "statusMessage": "Checking send approval"
           }
         ]

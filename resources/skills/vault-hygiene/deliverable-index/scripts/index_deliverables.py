@@ -26,6 +26,7 @@ WHAT IT DELIBERATELY SKIPS (and says so — no silent truncation, Charter budget
   - output/morning-briefing/**             → ephemeral, regenerated daily.
   - output/.runs/**                        → run state (control spines), not deliverables.
   - output/tasks/**                        → console task packets/answers (webapp/tasks.py); the report in output/research/ is the deliverable.
+  - output/drive-observer/**               → drive-observer writes its own vault copy (cbrain/notes/Drive-Observer/).
   - hidden files (.build-*.html, .gitignore), Office lock files (~$*), *.bak*, *.log,
     .DS_Store, and code/data (.py .sh .json .jsonl .tsv .m4a …) → build intermediates,
     temp files, source code. A project folder's README.md is its index entry.
@@ -67,7 +68,7 @@ DOC_EXT = {".docx", ".pptx", ".pdf", ".xlsx"}
 IMG_EXT = {".png", ".svg"}
 AUDIO_EXT = {".mp3"}
 PRIMARY_ORDER = [".md", ".html", ".docx", ".pptx", ".pdf", ".xlsx", ".png", ".svg", ".mp3"]
-SKIP_DIRS = {".runs", "podcasts", "morning-briefing", "tasks"}   # first path segment under output/
+SKIP_DIRS = {".runs", "podcasts", "morning-briefing", "tasks", "drive-observer"}   # first path segment under output/
 SKIP_NAME_RX = re.compile(r"(\.summary\.md$)|(\.log$)|(^\.)|(^~\$)|(\.bak)", re.I)
 CLAIM_RX = re.compile(r'artifact:\s*"output/([^"]+)"|\]\(\.\./\.\./\.\./output/([^)]+)\)')
 
@@ -372,7 +373,7 @@ def main():
     w, c, p = sync(index_dir, GEN_MARK, wanted, args.dry_run, not args.no_prune)
     print(f"{tag} {len(notes)} deliverables + {len(bundles)} image bundles into cbrain/{INDEX_DIR_NAME} "
           f"({w} new/changed, {p} pruned, {c} hand-authored kept, {len(claimed)} artifacts claimed by "
-          f"hand-authored notes). Skipped by policy: podcasts/, *.summary.md, morning-briefing/, .runs/, tasks/, "
+          f"hand-authored notes). Skipped by policy: podcasts/, *.summary.md, morning-briefing/, .runs/, tasks/, drive-observer/, "
           f"hidden/lock/.bak files, code & data files.")
 
     wanted = {}

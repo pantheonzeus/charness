@@ -8,6 +8,7 @@ For every CHANGE_LOG.md entry whose verdict is still `pending`:
                 where an executing run names its skill);
        weak   — the name appears only further down, or in EVIDENCE.md / children/* (often an audit
                 or a planning run that merely talks about the skill);
+       verdict-judge and harness-upgrade-scout runs count only for `harness-upgrade-scout` entries;
   3. print a worklist: READY (strong evidence — judge it now), MENTIONED (weak only — read before
      judging, may be no real use), NO-USE-YET (nothing).
 Read-only. The verdict itself is a judgement written by hand into CHANGE_LOG.md
@@ -50,6 +51,15 @@ def named(n, t):
     return re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", t)
 
 
+# Runs that judge or propose changes name skills without using them. They count as use only of their own skill.
+META_RUNS = {"verdict-judge": "harness-upgrade-scout", "harness-upgrade-scout": "harness-upgrade-scout"}
+
+
+def own_skill(d):
+    """The only skill a meta run may evidence, None for any other run."""
+    return META_RUNS.get(re.sub(r"^\d{8}(?:-\d{4,6})?-", "", d.name))
+
+
 cache = {}
 pending = over14 = ready = mentioned = 0
 rows = []
@@ -80,8 +90,10 @@ for e in entries:
         if datetime.date(int(d.name[:4]), int(d.name[4:6]), int(d.name[6:8])) <= since:
             continue
         header, full = cache.setdefault(d, run_text(d))
-        strong = [n for n in names if named(n, header)]
-        weak = [n for n in names if n not in strong and named(n, full)]
+        own = own_skill(d)
+        usable = names if own is None else [n for n in names if n == own]
+        strong = [n for n in usable if named(n, header)]
+        weak = [n for n in usable if n not in strong and named(n, full)]
         if strong or weak:
             hits.append((d.name, strong, weak))
     if any(h[1] for h in hits):

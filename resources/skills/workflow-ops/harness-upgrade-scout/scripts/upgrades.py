@@ -601,8 +601,9 @@ def changed(tid):
     wt = m.get("worktree")
     if not wt or not Path(wt).is_dir():
         sys.exit(f"no worktree for {tid}: run prepare first")
-    files = set(git("diff", "--name-only", m["base"], cwd=wt).splitlines())
-    files |= {line[3:].split(" -> ")[-1] for line in git("status", "--porcelain", "--untracked-files=all", cwd=wt).splitlines()}
+    # --no-renames: a renamed file is listed under its old name too, so the hook-test freeze sees it
+    files = set(git("diff", "--name-only", "--no-renames", m["base"], cwd=wt).splitlines())
+    files |= {line[3:] for line in git("status", "--porcelain", "--no-renames", "--untracked-files=all", cwd=wt).splitlines()}
     return Path(wt), m, sorted(f for f in files if f)
 
 
@@ -633,6 +634,10 @@ def verify(tid):
         p = wt / f
         if f.startswith(FORBIDDEN):
             errs.append(f"{f}: off limits for an upgrade")
+        # Existing hook tests are what verify judges the branch by; a branch may add a test, never edit or drop one.
+        if f.startswith(".claude/hooks/tests/") and not subprocess.run(
+                ["git", "cat-file", "-e", f"{m['base']}:{f}"], cwd=wt, capture_output=True).returncode:
+            errs.append(f"{f}: existing hook tests are frozen for upgrades; the principal changes them in the checkout")
         if not p.is_file():
             continue   # deleted
         if p.suffix == ".py":
