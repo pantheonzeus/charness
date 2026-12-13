@@ -35,7 +35,7 @@ A rule written only in a prompt holds until the model decides otherwise. A rule 
 - **Documents** carry judgment: how to research, when to ask, what a good brief contains, which skill fits.
 - **Code** carries what must never depend on judgment: where a job may write, what may leave the machine, what needs your yes, when a run may stop.
 
-Most guards **fail open**: a parse error lets the action through, so a hook bug never blocks real work. The send gate **fails closed**, because a sent message can't be recalled. [Guardrails →](../governance/guardrails.md)
+Most guards **fail open** on input they can't parse, so a parsing bug never blocks real work. The send gate and the commit guard **fail closed**, because a sent message or a pushed secret can't be recalled. A guard that crashes or times out blocks the call in every case (`onFailure: "block"`). [Guardrails →](../governance/guardrails.md)
 
 ## What's in the repo and what isn't
 

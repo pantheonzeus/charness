@@ -4,10 +4,13 @@ The rules that must hold are enforced by hooks and git hooks, not by the prompt.
 
 ## Fail-open vs fail-closed
 
-| Mode | Meaning | Used for |
+Two layers decide what happens when a guard goes wrong.
+
+| Layer | Behaviour | Where |
 |---|---|---|
-| **Fail-open** | An error inside the guard lets the action through. | Guards on reversible actions: a hook bug never stalls real work. |
-| **Fail-closed** | An error inside the guard blocks the action. | The send gate: a sent message can't be recalled. |
+| **Inside the guard** | Input the guard can't parse lets the action through (**fail-open**). A guard never blocks real work because its own parsing choked. | Write boundary, nesting guard, egress guard, control-spine gate |
+| **Inside the guard** | Any error blocks the action (**fail-closed**). | Send gate (a sent message can't be recalled), commit guard |
+| **At the harness** | Every PreToolUse guard is registered with `onFailure: "block"`: a guard that can't start, crashes or times out blocks the call. Without it, Claude Code lets the call through. | All five PreToolUse guards; `guards-fail-closed.test.sh` checks the registration |
 
 ## The guards
 
@@ -18,15 +21,15 @@ The rules that must hold are enforced by hooks and git hooks, not by the prompt.
 - **Interactive sessions** may write inside the repo, the session scratchpad and `~/.claude`. Targets are resolved through `..` segments and symlinks before the check.
 - **Headless jobs** (`CBRAIN_JOB` set by the runner) may write only inside the `write_scopes:` of their agent file. A scheduled agent can't touch vault notes outside its lane.
 - **Subagents** are identified by the hook input's `agent_type`. A domain agent is held to its own `write_scopes:`. A subagent type with no scopes (general-purpose, Explore, a fork) keeps the repo zones but may not write the vault, `.claude/` (agent worktrees excepted), the core documents, `employers/` or the memory dir: one writer per shared artifact.
-- **Fail-open.**
+- **Fail-open** on input it can't parse; blocked by the harness if it crashes.
 
 ### Nesting guard
 
-[`nesting-guard.sh`](gh:.claude/hooks/nesting-guard.sh) runs before the Agent tool. Delegation is one level deep: the main session and a headless job's own top level may start subagents, a subagent may not. Each denied attempt is logged for run forensics. Subagents keep WebFetch and WebSearch themselves, so they never need a helper agent. **Fail-open.**
+[`nesting-guard.sh`](gh:.claude/hooks/nesting-guard.sh) runs before the Agent tool. Delegation is one level deep: the main session and a headless job's own top level may start subagents, a subagent may not. Each denied attempt is logged for run forensics. Subagents keep WebFetch and WebSearch themselves, so they never need a helper agent. **Fail-open** on input it can't parse; blocked by the harness if it crashes.
 
 ### Egress guard
 
-[`egress-guard.sh`](gh:.claude/hooks/egress-guard.sh) runs before WebFetch and WebSearch. It denies a call whose URL or query carries an exfiltration shape: an email address (other than the principal's public one), an encoded blob, or an oversized query string. Data doesn't leave the machine inside a search. **Fail-open.**
+[`egress-guard.sh`](gh:.claude/hooks/egress-guard.sh) runs before WebFetch and WebSearch. It denies a call whose URL or query carries an exfiltration shape: an email address (other than the principal's public one), an encoded blob, or an oversized query string. Data doesn't leave the machine inside a search. **Fail-open** on input it can't parse; blocked by the harness if it crashes.
 
 ### Send gate
 

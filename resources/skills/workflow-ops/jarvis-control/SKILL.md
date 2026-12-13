@@ -13,6 +13,8 @@ created: 2026-11-08
 updated: 2026-11-08
 ---
 
+> **Disabled 2026-12-13** (principal: no interface; the console was unused since late November). `scripts/jarvis.sh stop` plus `launchctl disable gui/$(id -u)/com.cbrain.webapp`, so it stays off after login. To bring it back: `launchctl enable gui/$(id -u)/com.cbrain.webapp && bash scripts/jarvis.sh start`.
+
 # Jarvis Control — Stop, Start, Restart, Status of the Console
 
 *The first skill made from session lessons (run-forensics §E, lesson L1): between 2026-10-12 and 2026-11-02, 15 of the principal's sessions asked to stop the app, and each improvised its own `ps`/`kill`/`lsof`, about 43 shell calls in all, against a launchd job that restarted what they killed.*

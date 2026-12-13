@@ -23,10 +23,46 @@
 	<string>/Users/YOU/GitHub/cbrain/output/role-scout.log</string>
 	<key>StartCalendarInterval</key>
 	<array>
-		<dict><key>Hour</key><integer>8</integer><key>Minute</key><integer>5</integer></dict>
-		<dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>5</integer></dict>
-		<dict><key>Hour</key><integer>16</integer><key>Minute</key><integer>5</integer></dict>
-		<dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>5</integer></dict>
+		<dict>
+			<key>Hour</key>
+			<integer>19</integer>
+			<key>Minute</key>
+			<integer>5</integer>
+			<key>Weekday</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>Hour</key>
+			<integer>19</integer>
+			<key>Minute</key>
+			<integer>5</integer>
+			<key>Weekday</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>Hour</key>
+			<integer>19</integer>
+			<key>Minute</key>
+			<integer>5</integer>
+			<key>Weekday</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>Hour</key>
+			<integer>19</integer>
+			<key>Minute</key>
+			<integer>5</integer>
+			<key>Weekday</key>
+			<integer>4</integer>
+		</dict>
+		<dict>
+			<key>Hour</key>
+			<integer>19</integer>
+			<key>Minute</key>
+			<integer>5</integer>
+			<key>Weekday</key>
+			<integer>5</integer>
+		</dict>
 	</array>
 </dict>
 </plist>

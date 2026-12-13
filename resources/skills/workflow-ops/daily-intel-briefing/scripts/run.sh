@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Entrypoint for the daily-intel-briefing skill — launchd (com.cbrain.daily-intel-briefing,
-# weekdays 06:30) and the web console's "Run now" button both call this.
+# Sun-Thu 17:30, so tomorrow's podcasts are ready before breakfast) calls this; so did the console's Run now
+# until the console was disabled (2026-12-13).
 # Resolves its own path, sets PATH, and drives one headless `claude -p` run through
 # scripts/run_agent.sh, so every run lands in output/.runs/_ledger/daily-intel.jsonl.
-# Then learn_podcasts.py (NotebookLM, one 5-10 min deep dive per topic) and podcast.sh
-# (the two-host Kokoro episode) run side by side.
+# Then podcast.sh (the two-host Kokoro episode) and wrapup.py offer (the day's topics as the Reminders list
+# "Go deeper"). The NotebookLM episodes come later, from com.cbrain.daily-intel-wrapup (wrapup.py collect).
 #
 # Dry run (prints the resolved command, launches nothing):  ./run.sh --dry-run
 set -euo pipefail
@@ -37,9 +38,12 @@ bash "$REPO_ROOT/scripts/run_agent.sh" daily-intel "$SPINE" "$PROMPT" \
 # The podcast follows the briefing. Its failure never fails the briefing run.
 # The reading page (reading-pages skill) from the JSON: mechanical, no agent. podcast.sh refreshes it with the episode.
 [[ -f "output/briefings/$DAY.json" ]] && { python3 "$SCRIPT_DIR/briefing.py" page "$DAY" || echo "[$(date '+%F %T')] briefing page failed (briefing itself is fine)"; }
-# NotebookLM generates server-side, so it runs alongside the local podcast. Neither failure fails the briefing.
-python3 "$SCRIPT_DIR/learn_podcasts.py" "$DAY" &
-LEARN=$!
+# The evening pick: topics to Reminders now, episodes only for the picked ones at the wrap-up run.
+[[ -f "output/briefings/$DAY.json" ]] && { python3 "$SCRIPT_DIR/wrapup.py" offer "$DAY" || echo "[$(date '+%F %T')] wrap-up offer failed (briefing itself is fine)"; }
 bash "$SCRIPT_DIR/podcast.sh" "$DAY" || echo "[$(date '+%F %T')] briefing-podcast failed (briefing itself is fine)"
-wait "$LEARN" || echo "[$(date '+%F %T')] learning podcasts incomplete (re-run: python3 $SCRIPT_DIR/learn_podcasts.py $DAY)"
 [[ -f "output/briefings/$DAY.json" ]] && python3 "$SCRIPT_DIR/briefing.py" page "$DAY" || true
+# Finished past the 21:30 wrap-up slot (the Mac slept): collect now, or tonight's offer is never collected.
+NOW=$((10#$(date +%H%M)))
+if [[ -f "output/briefings/$DAY/wrapup.json" ]] && { [[ $NOW -gt 2130 ]] || [[ $NOW -lt 1200 ]]; }; then
+  python3 "$SCRIPT_DIR/wrapup.py" collect latest || echo "[$(date '+%F %T')] late wrap-up collect failed"
+fi

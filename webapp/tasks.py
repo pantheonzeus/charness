@@ -5,6 +5,8 @@ Files are the interface (Charter §5), one folder per task under output/tasks/<i
                `agent: <domain>` hands it to that domain agent (.claude/agents/<domain>.md with categories:)
   STATUS.json  written by the worker: working | needs_input | done | failed (+ question, summary…)
   answers/     the user's replies, one file each, from the console or relayed by the conversation
+               (console disabled 2026-12-13: `uv run --with fastapi webapp/tasks.py answer <task-id> "<text>"`
+               writes the answer and runs one tick for that task, e.g. Go / Reject / Defer on an upgrade)
   meta.json    written only here: session id, launches, which answers were consumed, notifications
 
 A watcher launches new tasks, resumes a paused one when an answer appears (`--resume` on the
@@ -207,13 +209,15 @@ def settle_upgrade(d, call, status):
                                  "updated": time.strftime("%Y-%m-%dT%H:%M:%S%z")})
 
 
-def tick(env):
+def tick(env, only=None):
     if not TASKS.exists():
         return
     dirs = sorted(x for x in TASKS.iterdir() if x.is_dir() and (x / "TASK.md").exists())
     procs = processes()
-    running = sum(1 for d in dirs if alive(load(d / "meta.json", None), procs))
+    running = sum(1 for d in dirs if alive(load(d / "meta.json", None), procs))   # the cap counts every task
     for d in dirs:
+        if only not in (None, d.name):
+            continue
         meta, status = load(d / "meta.json", None), load(d / "STATUS.json", {})
         fm = frontmatter((d / "TASK.md").read_text())
         title, who = fm.get("title", d.name), "Your team" if fm.get("kind") == "plan" else "Researcher"
@@ -530,3 +534,24 @@ async def flag_receipt(tid: str, request: Request):
             f.write(f"\n> [!warning] Flagged as {reason} from the console on {time.strftime('%Y-%m-%d')} "
                     f"(plan {tid}). Verify before relying on it.\n")
     return {"ok": True, "vault_note_marked": vault_note}
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if len(a) != 3 or a[0] != "answer" or not a[2].strip():
+        sys.exit('usage: webapp/tasks.py answer <task-id> "<text>"')
+    try:
+        d = task_dir(a[1])
+    except HTTPException:
+        sys.exit(f"no such task: {a[1]}")
+    import os
+    env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+    tick(env, only=d.name)   # a freshly staged task gets its meta.json first, or the answer below would be skipped
+    meta, status = load(d / "meta.json", None), load(d / "STATUS.json", {})
+    if meta is None or not answerable(d, status) or unconsumed(d, meta) or alive(meta):
+        sys.exit(f"{d.name}: not waiting for an answer (state: {state_of(d, meta, status)}); nothing written")
+    (d / "answers").mkdir(exist_ok=True)
+    (d / "answers" / f"{time.strftime('%Y%m%d-%H%M%S')}{time.time_ns() // 1000 % 1_000_000:06d}.md").write_text(a[2].strip() + "\n")
+    tick(env, only=d.name)
+    meta, status = load(d / "meta.json", None), load(d / "STATUS.json", {})
+    print(f"{d.name}: {state_of(d, meta, status)}" + (f" ({len(meta.get('launches', []))} launch(es))" if meta else ""))

@@ -36,7 +36,8 @@ vault_writes: ["cbrain/Clients/*"]
 - **Done when:** `client_news.py check <STATE_ROOT>` prints `OK` and every box in the run's `RESPONSE.md` is `[x]`.
 
 **Triggers/Context**
-- **Schedule:** launchd `com.cbrain.client-news-watch` runs `client_news.py run` at :20, 07:20–21:20, every day. A quiet hour makes no LLM call.
+- **Paused 2026-12-13** (`launchctl unload`; the principal does not read the briefs, $200 in 60 days). Reload the plist to resume.
+- **Schedule (while loaded):** launchd `com.cbrain.client-news-watch` runs `client_news.py run` at :20, 07:20–21:20, every day. A quiet hour makes no LLM call.
 - **Add or tune a client:** edit `employers/<active>/client-news/clients.json` (`python3 scripts/employer.py path client-news/clients.json`). Each client has these fields:
   - `queries`: Google News syntax, public names only;
   - `locales`;

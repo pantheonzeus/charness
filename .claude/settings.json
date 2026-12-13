@@ -44,6 +44,7 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/write-boundary.sh\"",
+            "onFailure": "block",
             "statusMessage": "Checking write boundary"
           },
           {
@@ -59,6 +60,7 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/egress-guard.sh\"",
+            "onFailure": "block",
             "statusMessage": "Checking egress"
           }
         ]
@@ -80,6 +82,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/commit_guard.py\" hook",
+            "onFailure": "block",
             "statusMessage": "Checking git safety"
           }
         ]
@@ -90,6 +93,7 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/nesting-guard.sh\"",
+            "onFailure": "block",
             "statusMessage": "Checking delegation depth"
           }
         ]
