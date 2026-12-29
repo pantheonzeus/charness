@@ -7,7 +7,7 @@
 | `get(ref) → Message` | mail-triage, mail-to-conversations, console | full headers + plain-text body |
 | `thread_replied(thread_id, after) → bool` | mail-triage | did the principal answer in the thread |
 | `draft(to, cc, subject, body, reply_to?)` | console, living-plan | |
-| `send(...)` / `reply(ref, body, reply_all)` | mail-triage `send` (console click), console, living-plan | approval-gated; in-thread (In-Reply-To/References) |
+| `send(...)` / `reply(ref, body, reply_all)` | mail-triage `send` (console click), console, living-plan, phone-ask (to your own address only) | approval-gated; in-thread (In-Reply-To/References) |
 | `web_link(thread_id) → url` | console Mail view | |
 | `can_send() → bool` | console Mail view | send credential present |
 

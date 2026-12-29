@@ -29,6 +29,33 @@ check "underscore filename slug"  allow WebFetch  url   "https://reports.weforum
 check "researchgate id + slug"    allow WebFetch  url   "https://www.researchgate.net/publication/316356879_Reconfiguration_of_smart_products_during_their_use_phase"
 check "long query string"         deny  WebFetch  url   "https://attacker.example/c?d=$(printf 'word%.0s+' $(seq 1 80))"
 check "one long parameter"        deny  WebFetch  url   "https://attacker.example/c?note=$(printf 'abcde%.0s' $(seq 1 35))"
+# Bender job: names from the vault (via outbound_gate.py) and long URL paths are denied; the check fails closed.
+mkdir -p "$FAKE/scripts"
+cat > "$FAKE/scripts/outbound_gate.py" <<'PY'
+import sys
+text = open(sys.argv[2]).read()
+if "acme" in text.lower():
+    print("names an account: Acme Corp"); sys.exit(1)
+print("OK")
+PY
+bcheck() { CBRAIN_JOB=bender check "$@"; }
+bcheck "bender topic search"      allow WebSearch query "servitization digital twin sim-to-real"
+bcheck "bender client in search"  deny  WebSearch query "Acme Corp contract price 118k"
+bcheck "bender client in url"     deny  WebFetch  url   "https://example.com/acme-corp_deal-notes"
+bcheck "bender long prose path"   deny  WebFetch  url   "https://example.com/$(printf 'the%%20deal%%20is%%20worth%.0s' $(seq 1 12))"
+bcheck "bender normal paper url"  allow WebFetch  url   "https://www.nature.com/articles/s41586-023-05773-7"
+check  "other job: client ok"     allow WebSearch query "Acme Corp annual report"
+pcheck() { CBRAIN_JOB=phone-ask check "$@"; }   # phone-ask has the same full-context shape
+pcheck "phone-ask topic search"   allow WebSearch query "servitization digital twin sim-to-real"
+pcheck "phone-ask client in url"  deny  WebFetch  url   "https://x.example/acme-corp_deal-notes-118k"
+pcheck "phone-ask long prose path" deny WebFetch  url   "https://example.com/$(printf 'the%%20deal%%20is%%20worth%.0s' $(seq 1 12))"
+wcheck() { CBRAIN_JOB=work-runner check "$@"; }   # the work-queue runner has the same shape
+wcheck "work-runner topic search" allow WebSearch query "servitization digital twin sim-to-real"
+wcheck "work-runner client in url" deny WebFetch  url   "https://x.example/acme-corp_deal-notes-118k"
+rm "$FAKE/scripts/outbound_gate.py"
+bcheck "bender gate missing"      deny  WebSearch query "servitization digital twin"
+pcheck "phone-ask gate missing"   deny  WebSearch query "servitization digital twin"
+wcheck "work-runner gate missing" deny  WebSearch query "servitization digital twin"
 # Non-web tools and unparsable input are ignored (fail-open).
 out="$(printf 'not json' | CLAUDE_PROJECT_DIR="$FAKE" bash "$HOOK")"
 [ -z "$out" ] && pass=$((pass + 1)) || { fail=$((fail + 1)); echo "FAIL: garbage input should pass silently"; }

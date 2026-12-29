@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.cbrain.phone-play-handle</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/you/GitHub/cbrain/scripts/phone_play.py</string>
+    <string>drain</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/you/GitHub/cbrain</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/usr/bin:/bin</string></dict>
+  <key>WatchPaths</key>
+  <array><string>/Users/you/Library/Application Support/cbrain/phone-play/spool</string></array>
+  <key>ThrottleInterval</key><integer>2</integer>
+  <key>StandardOutPath</key><string>/Users/you/GitHub/cbrain/output/phone-play.log</string>
+  <key>StandardErrorPath</key><string>/Users/you/GitHub/cbrain/output/phone-play.log</string>
+</dict>
+</plist>
