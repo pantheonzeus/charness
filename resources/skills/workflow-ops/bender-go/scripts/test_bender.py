@@ -1,8 +1,13 @@
 import datetime as dt
 import importlib.util
+import io as _io
 import json
+import os as _os
+import subprocess
 import sys
 import tempfile
+import time as _t
+import zipfile as _zip
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location("bender", sys.argv[1])
@@ -43,8 +48,6 @@ class Call:
         if isinstance(self.v, Exception): raise self.v
         return self.v
 
-
-import re as _re
 
 
 MINE = {"ownedByMe": True, "shared": False, "trashed": False}
@@ -143,7 +146,6 @@ for s_ in ["ghp_" + "a" * 36, "AKIA" + "B" * 16, "sk-" + "x" * 40, "xoxb-123-abc
     assert b.SECRET_RE.search(s_), s_
 assert not b.SECRET_RE.search("A normal checklist about tokens of appreciation and keys to success.")
 
-import os, subprocess, time as _t
 fake = tmp / "bin"; fake.mkdir()
 (fake / "claude").write_text("#!/bin/sh\nsleep 3177\n"); (fake / "claude").chmod(0o755)
 b.RUNNER = fake / "claude"   # stands in for run_agent.sh: what matters is that the whole group dies
@@ -177,7 +179,6 @@ two = [{**doc, "id": "p1", "parents": ["O"]}, {**doc, "id": "p2", "parents": ["D
 got, ok_folders = b.candidates(FakeDrive(two, {}, folders=folders), "F", dt.datetime(2000, 1, 1, tzinfo=dt.timezone.utc))
 assert [f["id"] for f in got] == ["p2"] and "D0" in ok_folders and "O" not in ok_folders, "both pages read, outside dropped"
 
-import os as _os, zipfile as _zip
 dl = tmp / "work" / "deliver"; dl.mkdir(parents=True)
 (dl / "deck.pptx").write_bytes(b"PK-not-a-zip"); (dl / "sub").mkdir(); (dl / "sub" / "data.csv").write_text("a,b\n1,2\n")
 got = b.collect(dl, tmp / "dest1")
@@ -215,7 +216,6 @@ assert not any(k for k in env if "KEY" in k or "TOKEN" in k or "SECRET" in k), "
 assert env["TMPDIR"] == "/W/tmp" and env["UV_OFFLINE"] == "1"
 
 assert "credential" in b.secret_in(b"x AKIA" + b"B" * 16)
-import io as _io
 buf = _io.BytesIO()
 with _zip.ZipFile(buf, "w") as z:
     z.writestr("word/document.xml", "<w:t>Password:</w:t></w:r><w:r><w:t>see the vault</w:t>")
