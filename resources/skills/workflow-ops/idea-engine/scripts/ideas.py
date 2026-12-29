@@ -91,7 +91,8 @@ def changed_notes(since):
         if SKIP_PARTS & set(f.relative_to(VAULT).parts):
             continue
         m = f.stat().st_mtime
-        if m > since:
+        # a back catalogue mirrored in one go (status: backlog) is not news
+        if m > since and frontmatter(f.read_text(errors="ignore")[:2000]).get("status") != "backlog":
             out.append((m, REL(f)))
     return [p for _, p in sorted(out, reverse=True)[:MAX_CHANGED]], len(out)
 
@@ -244,6 +245,21 @@ def expire(dry=False):
         for iid in stale:
             set_status(iid, "expired")
     return stale
+
+
+def deeper_brief(it, twist=""):
+    """(title, question, decision, scope) of the standard research task behind Dive deeper (console or phone)."""
+    label = {"linkedin": "LinkedIn post idea", "learning": "learning opportunity", "research": "research opportunity",
+             "challenge": "status-quo challenge"}.get(it["type"], "idea")
+    return ((("Twist: " if twist else "Deeper: ") + it["title"]),
+            f"Go deeper on this {label}: \"{it['title']}\" ({it['value']}). Read the idea note {it['path']} and the notes it "
+            f"was built from first. Then find what is true, what is missing, and what it would take to act on it."
+            + (f"\n\nThe principal's twist, which reframes the idea and leads the research: {twist}" if twist else ""),
+            "Whether and how the principal acts on this idea" + {"linkedin": " (a post: which angle, which public proof)",
+                "learning": " (what to learn, from what, how long)", "research": " (a position or pitch it would change)",
+                "challenge": " (whether the challenge holds, and the cheapest test)"}.get(it["type"], "") + ".",
+            "Standard depth, primary sources first. Vault is read-only context. For a LinkedIn idea, only public sources may "
+            "carry the post: no employer-internal (current or former employer) or client-confidential facts.")
 
 
 def add_task(iid, tid):

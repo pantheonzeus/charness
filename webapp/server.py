@@ -1576,18 +1576,7 @@ async def idea_deeper(iid: str, request: Request):
     """Dive deeper (optionally with the principal's twist): a background research task on the idea."""
     it = idea_or_404(iid)
     twist = str((await request.json()).get("twist", "")).strip()[:1500]
-    label = {"linkedin": "LinkedIn post idea", "learning": "learning opportunity", "research": "research opportunity",
-             "challenge": "status-quo challenge"}.get(it["type"], "idea")
-    tid = tasks.new_research(
-        (("Twist: " if twist else "Deeper: ") + it["title"]),
-        f"Go deeper on this {label}: \"{it['title']}\" ({it['value']}). Read the idea note {it['path']} and the notes it "
-        f"was built from first. Then find what is true, what is missing, and what it would take to act on it."
-        + (f"\n\nThe principal's twist, which reframes the idea and leads the research: {twist}" if twist else ""),
-        "Whether and how the principal acts on this idea" + {"linkedin": " (a post: which angle, which public proof)",
-            "learning": " (what to learn, from what, how long)", "research": " (a position or pitch it would change)",
-            "challenge": " (whether the challenge holds, and the cheapest test)"}.get(it["type"], "") + ".",
-        "Standard depth, primary sources first. Vault is read-only context. For a LinkedIn idea, only public sources may "
-        "carry the post: no employer-internal (current or former employer) or client-confidential facts.")
+    tid = tasks.new_research(*ideas.deeper_brief(it, twist))
     if twist:
         ideas.append(iid, "Twists", f"- {time.strftime('%Y-%m-%d %H:%M')}: {twist} → research task `{tid}`")
     ideas.add_task(iid, tid)
