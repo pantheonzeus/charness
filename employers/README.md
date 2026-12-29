@@ -30,6 +30,7 @@ that content from any employer, current **or former**, is class `employer-intern
 | `providers.<mail\|calendar\|files\|chat>.adapter` | bound implementation, see [resources/adapters/](../resources/adapters/README.md) | provider guards in triage.py, sync.py, slack_intel.py, console tools |
 | `runtime.claude_login` | which Claude login runs the loops (keep it `personal`) | `employer.py validate` warns when the login belongs to an employer |
 | `confidentiality.class`, `vault_ok` | the class rules key on; dated approvals for this employer's content in the vault | skills (via SessionStart), slack-intel vault lines |
+| `confidentiality.client_names` | client names and short forms the outbound gate must catch in public text (phone, posts) although no vault account note names them; mail keeps using the domain maps | `scripts/outbound_gate.py` (every pack, current and former) |
 | `files` | the real config files in this pack | `employer.py validate` |
 | `loops` | launchd labels this employer's bindings feed | `employer.py loops` |
 | `brand` | house style name, CTA heading, bundled brand skills, internal knowledge-base plugin | audience-of-one-report |
