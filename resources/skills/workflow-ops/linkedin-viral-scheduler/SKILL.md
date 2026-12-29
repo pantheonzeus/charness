@@ -15,9 +15,9 @@ requires:
 modules: [file-backed-state, evidence-backed-answering, file-backed-handoff, self-evolution, verifier-separation]
 environment: "Local terminal, scheduled via launchd (`com.cbrain.linkedin-viral-scheduler`, Tue/Thu 09:00 — cron is documented but blocked by macOS TCC on this machine). Needs vault access (cbrain/), a local `claude` binary for the substance judges, and `python3` (stdlib only) for the deterministic audit — a cloud routine would lack the first two, same rationale as morning-briefing/notebooklm-daily-audio."
 status: active
-version: 13
+version: 14
 created: 2026-07-11
-updated: 2026-11-21
+updated: 2026-12-25
 vault_writes: ["cbrain/projects/*", "cbrain/notes/[0-9]*"]
 ---
 
@@ -57,7 +57,7 @@ vault_writes: ["cbrain/projects/*", "cbrain/notes/[0-9]*"]
 - Score it as **iteration 0**: run the Pre-Publish Audit (free) and the Substance + Audience Pull judges together (§3), log the row in `STATE_ROOT/results.tsv`. **CP1.**
 
 ### 3. The optimization loop — three gates, cheap-first
-Full protocol in [`references/rubric.md`](references/rubric.md). Budget **4 iterations** (cut from 12 on 2026-08-22 — see the note below). **Stop when all three gates pass:** `substance = M1+M3 ≥ 9` **and** `pull = P1+P2 ≥ 8` **and** `composite ≥ 85` (Pre-Publish Audit "Viral Potential" band) — or when the budget is spent, whichever first.
+Full protocol in [`references/rubric.md`](references/rubric.md). Budget **4 iterations** (cut from 12 on 2026-08-22 — see the note below). **Stop when all three gates pass:** `substance = M1+M3 ≥ 9` **and** `pull = P1+P2 ≥ 8` **and** `composite ≥ 85` (Pre-Publish Audit "Viral Potential" band) — or when the budget is spent, whichever first. A draft that says AI or an agent drafts, scores or schedules the principal's LinkedIn posts fails the audit whatever its composite (`veto` in its JSON, since 2026-12-25); pick another moment, never reword around it.
 
 > **Why 4 and not 12.** The only paired outcome on record is composite 98.5 → 288 impressions against an archive mean of 1,078 (n=1). Grinding twelve iterations toward a composite buys craft discipline, not reach, and the campaign charter retired reach as an objective anyway. **A draft that cannot pass in four iterations has a material problem, not a wording problem** — the correct response is a better moment or a different joint, not a ninth mutation. Freed effort belongs in pursuit and substance work (`output/20260822-ladder-campaign-charter.md` §7). If the budget is exhausted, report it and say what the material problem is.
 

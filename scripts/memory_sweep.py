@@ -11,6 +11,10 @@ A memory is a claim that was true when written. This lists the ones to re-check:
   - unconsolidated: a body that still carries an inline revision (**Correction**, **Update**, **Outcome**,
                  **Resolved**, "supersedes"/"superseded") above its `## Superseded` section
   - unscoped:    a feedback memory with no `**How to apply:**` line saying which tasks the rule governs
+  - untallied:   a feedback memory with no metadata.enforced_by (`prose`, or the repo path that enforces it)
+  - unenforced:  a feedback memory whose enforced_by path is gone, or no longer holds the text after `#`
+  - promote:     a feedback memory still enforced by `prose` whose metadata.recurred lists 2 or more dates:
+                 the correction came back, so make it a check if a machine can test it (change-manifest.md)
 
 Supersession convention (Memora, arXiv 2604.20006: agents keep reusing invalidated memories):
   - The body states only what is true now. A retired claim moves to a closing `## Superseded` section as
@@ -24,6 +28,7 @@ Supersession convention (Memora, arXiv 2604.20006: agents keep reusing invalidat
 
   python3 scripts/memory_sweep.py           full report
   python3 scripts/memory_sweep.py --brief   one line, or nothing when clean (the SessionStart hook)
+  python3 scripts/memory_sweep.py --selftest   the flags on a fixture memory dir
 
 Verifying a memory = re-checking the fact, then setting `last_verified: YYYY-MM-DD` under `metadata:`.
 Stdlib only.
@@ -39,6 +44,7 @@ MEMORY = Path.home() / ".claude" / "projects" / PROJECT.replace("/", "-") / "mem
 WINDOW = {"project": 30}
 DEFAULT_WINDOW = 180
 HOW_TO_APPLY = re.compile(r"^\*\*How to apply:?\*\*", re.M)
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 REVISION = re.compile(r"^[ \t]*\*\*(Correction|Update|Outcome|Resolved)\b|\bsupersed(es|ed)\b", re.I | re.M)
 
 
@@ -61,12 +67,32 @@ def unconsolidated(text):
     return sorted({m.group(0).strip("* \t").lower() for m in REVISION.finditer(current)})
 
 
-def sweep(today=None, memory=None):
-    today, memory = today or dt.date.today(), memory or MEMORY
+def enforcement(name, fm, project, text=""):
+    """(flag, line) for a feedback memory's enforced_by / recurred, or None when nothing is due.
+    recurred is read from the raw frontmatter, so both `[a, b]` and an indented `- date` list count."""
+    enforced = fm.get("enforced_by", "").split(" #")[0].strip().strip("\"'")
+    block = re.search(r"^[ \t]*recurred:(.*(?:\n[ \t]+-.*)*)", text.split("\n---", 1)[0], re.M)
+    dates = set(DATE.findall(block.group(1))) if block else set()
+    if not enforced:
+        return "untallied", f"{name} (no enforced_by)"
+    if enforced == "prose":
+        return ("promote", f"{name} (recurred {len(dates)}x, still prose)") if len(dates) >= 2 else None
+    path, _, needle = enforced.partition("#")
+    target = Path(project) / path
+    try:
+        found = (not path.startswith("/") and ".." not in path and target.is_file()
+                 and (not needle or needle in target.read_text(errors="ignore")))
+    except OSError:
+        found = False
+    return None if found else ("unenforced", f"{name} (enforced_by {enforced}: not found)")
+
+
+def sweep(today=None, memory=None, project=None):
+    today, memory, project = today or dt.date.today(), memory or MEMORY, project or PROJECT
     index = (memory / "MEMORY.md").read_text() if (memory / "MEMORY.md").exists() else ""
     linked = set(re.findall(r"\]\(([^)]+\.md)\)", index))
     found = {"expired": [], "unverified": [], "unindexed": [], "dangling": sorted(l for l in linked if not (memory / l).exists()),
-             "superseded": [], "unconsolidated": [], "unscoped": []}
+             "superseded": [], "unconsolidated": [], "unscoped": [], "untallied": [], "unenforced": [], "promote": []}
     for f in sorted(memory.glob("*.md")):
         if f.name == "MEMORY.md":
             continue
@@ -84,6 +110,9 @@ def sweep(today=None, memory=None):
             found["unconsolidated"].append(f"{f.name} ({', '.join(marks)})")
         if fm.get("type") == "feedback" and not HOW_TO_APPLY.search(text):
             found["unscoped"].append(f.name)
+        flag = enforcement(f.name, fm, project, text) if fm.get("type") == "feedback" else None
+        if flag:
+            found[flag[0]].append(flag[1])
         until = day(fm.get("valid_until", ""))
         if until and until < today:
             found["expired"].append(f"{f.name} (valid until {until})")
@@ -97,7 +126,35 @@ def sweep(today=None, memory=None):
     return found
 
 
+def selftest():
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        mem, repo = Path(d) / "memory", Path(d) / "repo"
+        mem.mkdir()
+        repo.mkdir()
+        (repo / "guard.sh").write_text("deny publish_version\n")
+        rules = {"a": "", "b": "enforced_by: prose\n  recurred: [2026-12-01]",
+                 "c": "enforced_by: prose\n  recurred: [2026-12-01, 2026-12-20]",
+                 "d": "enforced_by: guard.sh#publish_version", "e": "enforced_by: guard.sh#publish_files",
+                 "f": "enforced_by: gone.sh", "g": "enforced_by: prose\n  recurred:\n    - 2026-12-01\n    - 2026-12-20",
+                 "h": "enforced_by: \"prose\"  # until a lint exists", "i": "enforced_by: /etc/sudoers#x"}
+        for n, extra in rules.items():
+            (mem / f"{n}.md").write_text(f"---\nname: {n}\nmetadata:\n  type: feedback\n  {extra}\n---\n\n"
+                                         "Rule.\n\n**How to apply:** always.\n")
+        (mem / "MEMORY.md").write_text("".join(f"- [{n}]({n}.md)\n" for n in rules))
+        got = sweep(dt.date.today(), mem, repo)
+    want = {"untallied": ["a.md (no enforced_by)"],
+            "promote": ["c.md (recurred 2x, still prose)", "g.md (recurred 2x, still prose)"],
+            "unenforced": ["e.md (enforced_by guard.sh#publish_files: not found)", "f.md (enforced_by gone.sh: not found)",
+                           "i.md (enforced_by /etc/sudoers#x: not found)"]}
+    bad = [f"{k}: got {got[k]}, want {v}" for k, v in want.items() if got[k] != v]
+    print("\n".join(bad) if bad else f"selftest OK ({len(rules)} memories)")
+    return 1 if bad else 0
+
+
 def main(argv):
+    if "--selftest" in argv:
+        return selftest()
     found = sweep()
     n = {k: len(v) for k, v in found.items()}
     if "--brief" in argv:
@@ -105,7 +162,9 @@ def main(argv):
             print("Memory sweep: " + ", ".join(f"{v} {k}" for k, v in n.items() if v) +
                   ". Re-check before relying on them: python3 scripts/memory_sweep.py" +
                   ("; consolidate: resources/skills/vault-hygiene/memory-consolidation"
-                   if n["superseded"] or n["unconsolidated"] else ""))
+                   if n["superseded"] or n["unconsolidated"] else "") +
+                  ("; promote = a correction that came back: make it a check (_shared/change-manifest.md)"
+                   if n["promote"] else ""))
         return 0
     print(f"# Memory sweep — {MEMORY}\n")
     for k, items in found.items():
