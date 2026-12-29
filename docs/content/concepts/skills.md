@@ -58,7 +58,7 @@ Some procedures are used by many skills, so they live once in [`_shared/`](gh:re
 | Delegation handoff | A child agent gets its task as a file, with its constraints copied word for word, and writes its result to a file that echoes each constraint. The parent reopens it and checks the echo with `scripts/packet_lint.py`. |
 | Verifier separation | A distinct checking step, run apart from the step that produced the work. |
 | Self-evolution | Within one run: reflect, redesign, retry, capped at 5 attempts. |
-| Change manifest | Every harness edit records a falsifiable prediction, checked at its next real use. |
+| Change manifest | Every harness edit names the test that fails without it and passes with it; `scripts/check.sh` refuses an entry without one. |
 
 A skill declares the modules it uses in `modules:`, so modules can be compared and ablated across the library ([`MODULES.md`](gh:resources/skills/MODULES.md)).
 

@@ -135,7 +135,7 @@ Where a Charter rule comes from a paper, the Charter cites it next to the rule. 
 
 ## What it is, and what it isn't yet
 
-- **It is** a working harness, used every day. It runs scheduled briefings, mail triage, meeting prep and research loops under launchd.
+- **It is** a working harness, used every day. It runs scheduled briefings, mail triage, meeting prep and research loops under launchd, and takes tasks and standing goals by voice from your phone.
 - **It runs on macOS** (launchd, Calendar.app) with [Claude Code](https://claude.com/claude-code), on your Claude subscription.
 - **It measures harness behaviour**: a regression suite at pass^3, routing recall and hook tests. Grading the quality of what it writes has started with one job and is not calibrated yet. [Evaluation →](governance/evaluation.md)
 - **It isn't a product.** It is a configuration you fork and make your own.

@@ -29,7 +29,7 @@ Two layers decide what happens when a guard goes wrong.
 
 ### Egress guard
 
-[`egress-guard.sh`](gh:.claude/hooks/egress-guard.sh) runs before WebFetch and WebSearch. It denies a call whose URL or query carries an exfiltration shape: an email address (other than the principal's public one), an encoded blob, or an oversized query string. Data doesn't leave the machine inside a search. **Fail-open** on input it can't parse; blocked by the harness if it crashes.
+[`egress-guard.sh`](gh:.claude/hooks/egress-guard.sh) runs before WebFetch and WebSearch. It denies a call whose URL or query carries an exfiltration shape: an email address (other than the principal's public one), an encoded blob, or an oversized query string. Data doesn't leave the machine inside a search. For the full-context prompt jobs (Bender go, Phone Ask, the work-queue runner), which read the vault, it also denies a URL whose path and query exceed 200 characters and a query or URL that names a vault account, contact or internal channel; that name check fails closed. The shape checks are **fail-open** on input it can't parse; blocked by the harness if it crashes.
 
 ### Send gate
 
