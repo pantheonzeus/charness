@@ -33,7 +33,7 @@ Distinct from the table above: this mechanism was adopted on the strength of *an
 
 | Module | What it means | Where the mechanism lives | Source |
 |---|---|---|---|
-| `decision-observability` | Change-manifest: every Charter/`_shared`/skill-Blueprint edit gets a logged prediction (what it fixes, what it risks), checked against the next real use. A weekly verdict sweep turns pending entries into a READY worklist. | [`_shared/change-manifest.md`](_shared/change-manifest.md) + `_shared/scripts/verdict_sweep.py` | AHE (Lin et al., arXiv:2604.25850) — self-attributed fix-precision 33.7%, fix-recall 51.4%, ~5x random-guessing baselines. |
+| `decision-observability` | Change-manifest: every Charter/`_shared`/skill-Blueprint or harness-mechanism edit gets a logged entry (what it fixes, what it risks) and, since 2026-12-25, the test that proves it; `check.sh` refuses an entry without one. Older prediction-only entries stay readable through the verdict sweep. | [`_shared/change-manifest.md`](_shared/change-manifest.md) + `_shared/scripts/change_log_check.py` | AHE (Lin et al., arXiv:2604.25850) — self-attributed fix-precision 33.7%, fix-recall 51.4%, ~5x random-guessing baselines. |
 
 ## Derived from internal post-mortem — not measured
 Distinct from both tables above: this contract was written from this repo's own failures, not from a published ablation, and no before/after read exists yet.
