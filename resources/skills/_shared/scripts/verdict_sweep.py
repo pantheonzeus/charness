@@ -17,7 +17,7 @@ Read-only. The verdict itself is a judgement written by hand into CHANGE_LOG.md
 Metric (lower is better): pending_over_14d. Last line:
   `entries=<n> pending=<p> pending_over_14d=<o> ready=<r> mentioned=<m>`
 Usage: python3 verdict_sweep.py [--log RESULTS_TSV] [--max N] [--json]   (--max limits READY lines printed; default 5)
-  --json   the same worklist as one JSON object {counts, rows} (harness-upgrade-scout's brake reads it)
+  --json   the same worklist as one JSON object {counts, rows} (read-only since the brake was retired 2026-12-25)
 A verdict is the entry's latest `- **Verdict…:**` line. A `blocked` one counts only runs after its date.
 """
 import argparse, datetime, json, pathlib, re

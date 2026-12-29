@@ -60,10 +60,32 @@ tell application "Reminders"
   return (name of every reminder of list (item 1 of argv) whose completed is true) as text
 end tell
 end run"""
+# Background jobs may not list iCloud Drive (macOS privacy), Finder may: old days go to the Trash through Finder.
+AS_PRUNE = """on run argv
+set n to 0
+tell application "Finder"
+  set src to folder ((POSIX file (item 1 of argv)) as alias)
+  repeat with f in ((every folder of src) as alias list)
+    set d to name of f
+    set isDay to (count of d) is 10 and character 5 of d is "-" and character 8 of d is "-"
+    if isDay then
+      repeat with i in {1, 2, 3, 4, 6, 7, 9, 10}
+        if "0123456789" does not contain (character i of d) then set isDay to false
+      end repeat
+    end if
+    if isDay and d < (item 2 of argv) then
+      delete f
+      set n to n + 1
+    end if
+  end repeat
+end tell
+return n
+end run"""
 
 
 def osa(script, *args):
-    r = subprocess.run(["osascript", "-e", script, *args], capture_output=True, text=True, timeout=60)
+    # a cold Reminders under launchd once took over 60 s (2026-12-13 21:35), and the run lost its 07:00 reminder
+    r = subprocess.run(["osascript", "-e", script, *args], capture_output=True, text=True, timeout=180)
     if r.returncode:
         raise RuntimeError(f"osascript: {r.stderr.strip()[-300:]}")
     return r.stdout.strip()
@@ -151,14 +173,17 @@ def to_icloud(date, b, sections):
         if m4a.is_file():
             shutil.copy2(m4a, dest / f"{n:02d} {safe_name(clean(titles.get(sid, '')) or f'Topic {n}')}.m4a")
     cutoff = (dt.date.fromisoformat(date) - dt.timedelta(days=KEEP_DAYS)).isoformat()
-    for d in ICLOUD.iterdir():
-        if d.is_dir() and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d.name) and d.name < cutoff:
-            shutil.rmtree(d)
+    try:
+        n = int(osa(AS_PRUNE, str(ICLOUD), cutoff) or 0)
+        if n:
+            print(f"{n} podcast day{'s' if n != 1 else ''} before {cutoff} moved to the Trash")
+    except (RuntimeError, subprocess.TimeoutExpired, ValueError) as e:   # old days stay; the copy still counts
+        print(f"old podcast days not pruned ({str(e)[-120:]})")
     return dest
 
 
 def counts(date):
-    """Employer-side items as counts only: meeting preps, open mail, new roles, upgrade proposals waiting."""
+    """Employer-side items as counts only: meeting preps, open mail, new roles, upgrades to decide or review."""
     out = []
     try:   # briefs the evening run (sync.py --evening) wrote for the next workday; the link names no client
         m = json.loads((REPO / "output" / "meetings" / "meetings.json").read_text())
@@ -190,19 +215,74 @@ def counts(date):
         import role_scout  # noqa: E402
         n = len(role_scout.open_roles())
         if n:
-            out.append(f"{n} open role{'s' if n != 1 else ''} to look at")
+            out.append(f"{n} open role{'s' if n != 1 else ''} to look at (Reminders > Decisions)")
     except Exception:   # a count is a courtesy; never block the podcast list on it
         pass
-    waiting = 0
+    try:   # phone captures (phone-capture skill): answered or dictated in the last day, waiting, recordings failed
+        caps = collections.Counter()
+        since = dt.datetime.now() - dt.timedelta(days=1)
+        for f in (REPO / "cbrain" / "notes" / "Captures").glob("*.md"):
+            head = f.read_text(errors="ignore").split("\n---\n", 1)[0]
+            status = re.search(r"^status: (\w+)", head, re.M)
+            if status and (status.group(1) == "queued" or dt.datetime.fromtimestamp(f.stat().st_mtime) >= since):
+                caps["dictated" if re.search(r"^route: dictation$", head, re.M) else status.group(1)] += 1
+        if caps["done"] or caps["queued"] or caps["failed"] or caps["dictated"]:
+            out.append(f"Phone captures: {caps['done']} answered, {caps['queued']} waiting, {caps['failed']} failed, "
+                       f"{caps['dictated']} dictated (Obsidian: notes/Captures)")
+        audio = REPO / "output" / "phone-capture" / "audio"
+        is_audio = lambda f: f.is_file() and not f.name.startswith(".") and f.suffix.lower() in {".m4a", ".mp3", ".wav", ".aif", ".aiff", ".caf", ".aac"}   # Finder leaves .DS_Store
+        stuck = [f for f in (audio / "Failed").glob("*") if is_audio(f)]
+        if stuck:
+            out.append(f"{len(stuck)} recording{'s' if len(stuck) != 1 else ''} not transcribed (Mac: output/phone-capture/audio/Failed)")
+        old = dt.datetime.now().timestamp() - 2 * 3600   # out of iCloud, so gone from the phone, but not filed yet
+        waiting = [f for d in (audio, audio / "English") for f in d.glob("*") if is_audio(f) and f.stat().st_mtime < old]
+        if waiting:
+            out.append(f"{len(waiting)} recording{'s' if len(waiting) != 1 else ''} waiting to be filed (Mac: output/phone-capture.log)")
+    except OSError:
+        pass
+    waiting = collections.Counter()   # plan stage: Go or Defer on Reminders > Decisions; review stage: Apply or Discard in VS Code
     for st in (REPO / "output" / "tasks").glob("*/STATUS.json"):
         try:
             s = json.loads(st.read_text())
-            waiting += s.get("state") == "needs_input" and "runner: upgrade" in (st.parent / "TASK.md").read_text()
+            if s.get("state") == "needs_input" and "runner: upgrade" in (st.parent / "TASK.md").read_text():
+                waiting[s.get("stage")] += 1
         except (OSError, ValueError):
             pass
-    if waiting:
-        out.append(f"{waiting} harness upgrade proposal{'s' if waiting != 1 else ''} waiting (VS Code: check harness upgrades)")
+    if waiting["plan"]:
+        out.append(f"{waiting['plan']} harness upgrade proposal{'s' if waiting['plan'] != 1 else ''} to decide (Reminders > Decisions)")
+    if waiting["review"]:
+        out.append(f"{waiting['review']} built upgrade{'s' if waiting['review'] != 1 else ''} to review (VS Code: check harness upgrades)")
+    if dt.date.fromisoformat(date).weekday() == 6:   # Sunday evening, read Monday 07:00: jobs nobody used (usage_meter.py)
+        try:
+            import usage_meter
+            line = usage_meter.unused_line(usage_meter.measure())
+            if line:
+                out.append(line)
+        except Exception as e:   # a count is a courtesy; never block the podcast list on it, but leave a trace
+            print(f"usage meter failed: {e!r}", file=sys.stderr)
+    research = collections.Counter()   # idea research started from the phone (tasks.py dive): its pause or end
+    for st in (REPO / "output" / "tasks").glob("*-deeper-*/STATUS.json"):
+        s = load_json(st)
+        if s.get("state") == "needs_input":
+            research["waits for you (VS Code)"] += 1
+        elif s.get("state") == "failed":
+            research["failed"] += 1
+        elif s.get("state") == "done" and dt.datetime.fromtimestamp(st.stat().st_mtime).date() >= dt.date.fromisoformat(date):
+            research["done (output/research)"] += 1
+    if research:
+        out.append("Idea research: " + ", ".join(f"{n} {k}" for k, n in research.items()))
+    work = collections.Counter(load_json(f).get("status") for f in (REPO / "output" / "work").glob("T*/task.json"))
+    if work["questions"] or work["review"] or work["ready"]:   # work-queue skill; titles stay on the board
+        out.append(f"Work queue: {work['questions']} waiting for your answers, {work['review']} to review, "
+                   f"{work['ready']} queued (board: output/work/board.html)")
     return out
+
+
+def load_json(path):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
 
 
 def morning(date, in_min, dry):
@@ -228,9 +308,17 @@ def morning(date, in_min, dry):
     delay = 60 * in_min if in_min is not None else secs_until(MORNING_AT, next_workday(date))
     if dry:
         return print(json.dumps({"list": MAIN_LIST, "name": name, "alert_in_s": delay, "body": body}, indent=1))
-    osa(AS_RESET, MAIN_LIST, "Podcasts ready")
-    osa(AS_RESET, MAIN_LIST, "Briefing ready")
-    osa(AS_ADD, MAIN_LIST, name, body, str(delay))
+    for attempt in (1, 2):   # the reset runs first on every attempt, so a slow first add can't leave two reminders
+        try:
+            osa(AS_RESET, MAIN_LIST, "Podcasts ready")
+            osa(AS_RESET, MAIN_LIST, "Briefing ready")
+            delay = 60 * in_min if in_min is not None else secs_until(MORNING_AT, next_workday(date))
+            osa(AS_ADD, MAIN_LIST, name, body, str(delay))
+            break
+        except (RuntimeError, subprocess.TimeoutExpired) as e:
+            if attempt == 2:
+                raise
+            print(f"Reminders did not answer ({str(e)[-120:]}); trying again", flush=True)
     print(f"morning reminder '{name}' set, alert in {delay // 60} min")
 
 

@@ -6,7 +6,9 @@ is computed from the text with documented heuristics for the two soft parts
 (curiosity-gap, CTA genuineness).
 
 Usage: prepublish_audit.py <path-to-post.md>
-Exit 0 iff composite >= 85 (the framework's own "Viral Potential" band).
+Exit 0 iff composite >= 85 (the framework's own "Viral Potential" band) and no veto.
+Veto (2026-12-25, memory no-ai-authorship-in-posts): a draft that says AI or an agent drafts, writes,
+scores or schedules the principal's LinkedIn posts fails whatever its composite.
 Prints one JSON line (machine-readable) then one human summary line.
 
 Weights: Hook 30% · Readability 20% · Spacing 20% · AI-Fluff 30%.
@@ -44,6 +46,25 @@ PITCH_OPENER_SUBJECTS_RE = re.compile(
 PITCH_ANNOUNCEMENT_RE = re.compile(
     r"\bas-a-service\b.{0,30}\b(changes|flips|means)\b", re.IGNORECASE
 )
+GAP = r"(?:(?!\b(?:i|we|ich|wir)\b)[^.,;:!?\n])"   # no first-person subject in between: "agents X while I write my posts"
+AI_AUTHORSHIP_RE = [re.compile(p, re.IGNORECASE) for p in (
+    rf"\b(ai|agents?|claude|chatgpt|gpt|llms?|models?|bots?|assistants?|scheduler)\b{GAP}{{0,30}}"
+    rf"\b(draft|drafts|drafted|writes?|wrote|written|scores?|scored|schedules?|scheduled)\b{GAP}{{0,25}}"
+    r"\b(my (linkedin )?posts?|linkedin (posts?|content)|(these|my) posts)\b",
+    r"\b(this|my|these) (linkedin )?posts? (is|are|was|were|gets?) (drafted|written|scored|scheduled)"
+    r" by (an? |my )?(ai|agents?|claude|chatgpt|bots?|models?|assistants?)\b",
+    rf"\b(ki|agent|agenten|claude|chatgpt)\b{GAP}{{0,30}}"
+    rf"\b(schreibt|schreiben|schrieb|geschrieben|entwirft|entwerfen|plant|bewertet)\b{GAP}{{0,25}}"
+    r"\b(meine (linkedin-?)?(posts?|beiträge)|linkedin-?(posts?|beiträge))",
+    r"\b(my|the scheduler'?s?) refusal log\b",
+)]
+
+
+def ai_authorship(text):
+    """The phrases that admit AI-written LinkedIn content (empty when none)."""
+    return [m.group(0) for r in AI_AUTHORSHIP_RE for m in r.finditer(text)]
+
+
 PERSONAL_MARKER_RE = re.compile(
     r"\b(I|my|we|our|ich|mich|mir|mein\w*|wir|uns|unser\w*)\b", re.IGNORECASE
 )
@@ -581,7 +602,9 @@ def main():
     convo_score, convo_detail = score_conversation_trigger(text)
     dialect_score, dialect_detail = score_buyer_dialect(text)
 
+    veto = ai_authorship(text)
     result = {
+        "veto": veto,
         "hook": hook_score,
         "readability": readability_score,
         "spacing": spacing_score,
@@ -609,10 +632,10 @@ def main():
         f"aifluff={aifluff_score} composite={composite} band=\"{band}\" | "
         f"sovereignty={sovereignty_score} saveworthiness={saveworthiness_score} "
         f"conversation_trigger={convo_score} buyer_dialect={dialect_score} "
-        f"(reported, non-gating)"
+        f"(reported, non-gating)" + (f" | VETO ai-authorship: {veto}" if veto else "")
     )
 
-    sys.exit(0 if composite >= 85 else 1)
+    sys.exit(0 if composite >= 85 and not veto else 1)
 
 
 if __name__ == "__main__":

@@ -104,9 +104,13 @@ class Body(HTMLParser):
     def buf(self):
         return self.bufs[-1]
 
+    def root(self, tag, a):
+        """The element whose content is the body; blog_watch.py overrides this per blog."""
+        return tag == "div" and "prose" in (a.get("class") or "").split()
+
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if self.done or (not self.inside and not (tag == "div" and "prose" in (a.get("class") or "").split())):
+        if self.done or (not self.inside and not self.root(tag, a)):
             return
         if tag in self.VOID:
             if not self.skip:

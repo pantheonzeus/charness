@@ -50,7 +50,7 @@ The original M2 (Dwell Time) and M4 (Algo Hygiene) are **retired** — Scorecard
 
 ## Scorecard B — Pre-Publish Audit (deterministic script)
 
-Run `scripts/prepublish_audit.py <post.md>` — no judge calls, instant, free, reproducible. Prints one JSON line + a human summary; exits 0 iff `composite ≥ 85`.
+Run `scripts/prepublish_audit.py <post.md>` — no judge calls, instant, free, reproducible. Prints one JSON line + a human summary; exits 0 iff `composite ≥ 85` and no `veto` (a draft that admits AI-written LinkedIn content fails whatever its composite).
 
 | Metric | Weight | What it measures | Viral (≥85 equiv.) | Standard (50–84) | Suppressed (≤49) |
 |---|---|---|---|---|---|

@@ -23,7 +23,9 @@
   "confidentiality": {
     "class": "employer-internal",
     "vault_ok": {},
-    "_vault_ok": "Dated approvals for this employer's content in the vault, e.g. {\"chat\": \"2026-11-01\"}. Empty = output/ only."
+    "_vault_ok": "Dated approvals for this employer's content in the vault, e.g. {\"chat\": \"2026-11-01\"}. Empty = output/ only.",
+    "client_names": [],
+    "_client_names": "Client names and short forms (\"ACME\") the outbound gate must catch although no vault account note names them."
   },
   "files": [
     "mail-triage/companies.json",

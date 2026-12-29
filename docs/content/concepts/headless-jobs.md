@@ -72,7 +72,12 @@ A laptop sleeps when you are away from it, and a job that runs then finishes lat
 
 - **Apple Reminders.** The daily briefing offers its topics as a Reminders list with an evening alert; you tick up to four on your phone. The wrap-up run makes the episodes for those and creates one reminder that alerts at 07:00 the next workday through iCloud. The audio goes to iCloud Drive, so it plays offline. ([`wrapup.py`](gh:resources/skills/workflow-ops/daily-intel-briefing/scripts/wrapup.py))
 - **Work items as counts.** Only public titles leave the machine, each through `scripts/outbound_gate.py`. Meeting preps, open mail and upgrade proposals appear as numbers, with a neutral link into the vault.
+- **Your own Messages thread.** A voice message or a `Todo:` text to yourself becomes a work-queue task: transcribed on the Mac, triaged with up to three questions sent back by iMessage, worked in a weekday slot, delivered as a PDF to your mail. An `Ask:` text gets a full-context answer the same way. One watcher binary reads the thread and only queues commands; launchd jobs do the work. ([`work-queue`](gh:resources/skills/workflow-ops/work-queue/SKILL.md), [`phone-ask`](gh:resources/skills/workflow-ops/phone-ask/SKILL.md))
 - **Decisions in a session.** Anything that waits for your call can be answered from a Claude Code session: `webapp/tasks.py answer <task-id> "Go"` for staged tasks, `triage.py open` / `decide` for mail. The console is optional.
+
+## Standing goals
+
+The feeds bring material in; what matters is yours to say. A voice message that starts with "Goal" (or a `Todo: Goal: …` text) becomes a goal ticket. At any hour, a short coach run reads it back: end state, purpose, what the feeds should bring, what you expect to hear, guardrails, review date, and the parts you left out. It restates your words and adds no positions. You confirm with `ok T12`, typed or spoken, and the goal is stored as `G1`, `G2` … in `output/goals/`. `work_queue.py tie <feed> G1` records which goals a feed serves, and `work_queue.py goals check` lists the feeds that ran in the last two weeks and serve none.
 
 ## Code-mode and sandboxing
 
@@ -84,5 +89,9 @@ Bash-run writes never pass the write hook, so they get the vault by one of two p
 ## Failure forensics
 
 `workflow-ops/run-forensics` classifies each failed or degraded run against a closed taxonomy, opens an issue when a failure code recurs, and closes the loop with a human-approved fix. The fix is verified over a window scaled to the code's pre-fix rate. [Evaluation →](../governance/evaluation.md)
+
+## Health and use
+
+A job that runs is not yet a job that helps. [`scripts/health_check.py`](gh:scripts/health_check.py) runs nightly, confirms each job ran and its result arrived, and sends one reminder to your phone when not. [`scripts/usage_meter.py`](gh:scripts/usage_meter.py) sets each job's runs and cost against your recorded use (an answer on the phone, a ticked or played episode, a decision, the job named in a session), and Sunday's 07:00 reminder names the jobs nobody used in 14 days. A run with no use signal is not proof of no use, so the reminder leaves the call to you.
 
 [Add your own job →](../guides/add-a-headless-job.md)

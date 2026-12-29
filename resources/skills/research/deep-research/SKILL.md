@@ -8,9 +8,9 @@ triggers: [research this, deep research, look into, dig into, investigate, have 
 tags: [research, delegation, background, console, evidence, citations]
 related: ["[[source-distillation-topic-note]]", "[[vault-frontier-loop]]", "[[person-dossier]]", "[[company-challenger-brief]]", "[[competitive-porter-teardown]]"]
 status: active
-version: 6
+version: 7
 created: 2026-10-11
-updated: 2026-11-27
+updated: 2026-12-13
 modules: [file-backed-state, file-backed-handoff, evidence-backed-answering]
 vault_writes: ["cbrain/projects/*", "cbrain/Clients/*"]
 ---
@@ -45,7 +45,8 @@ vault_writes: ["cbrain/projects/*", "cbrain/Clients/*"]
    - Write the spine with one box per step below. Restate the question.
    - Split it into 3–6 sub-questions, each with a source strategy (primary first: filings, official statistics, papers, vendor docs, regulators; then reputable press; content farms never).
    - Define what "answered" means for each sub-question.
-2. **Plan check-in (always, once).** Write `STATUS.json` as `needs_input` with `plan` and a question such as "Go with this plan, or redirect?" and options `["Go", "Narrow it", "Add a sub-question"]`. Pause (see protocol) and stop.
+2. **Plan check-in (once).** Write `STATUS.json` as `needs_input` with `plan` and a question such as "Go with this plan, or redirect?" and options `["Go", "Narrow it", "Add a sub-question"]`. Pause (see protocol) and stop.
+   - **Pre-approved tasks skip it.** When TASK.md's frontmatter says `preapproved: true` (an idea ticked on the phone: the tick is the user's Go, principal 2026-12-13), write the plan into `RESPONSE.md` under `## Plan (pre-approved)`, tick the check-in box `[x]` with the note "pre-approved", keep `STATUS.json` at `working` and go on to step 3. Step 4's blocker pauses still apply.
 3. **Gather (stage `gathering`).**
    - On resume, apply the user's answer to the plan and log the change in `RESPONSE.md`.
    - **standard:** work the sub-questions yourself.

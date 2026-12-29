@@ -12,7 +12,7 @@ A harness that can't show it still works after a change is a liability. charness
 | **Quality floors** | Did a daily-intel or meeting-prep run meet the floors its own skill states (searches, sources, documents opened)? | `run-forensics/scripts/quality.py` |
 | **Output quality** | Do daily-intel briefing items pass rules quoted from that job's skill? An LLM judge, critique first, with the source text the run fetched. It flags nothing until it agrees with your own labels (TPR and TNR ≥ 0.8 on ≥ 10 pass and 10 fail). | `run-forensics/scripts/judge.py` |
 | **Repeated research** | How much research did a run repeat for nothing (same search, same fetch, unchanged re-read), per job and model? Report-only. | `run-forensics/scripts/quality.py` |
-| **Change manifest** | Each harness edit predicts its effect; the prediction is checked at the next real use. | [`_shared/change-manifest.md`](gh:resources/skills/_shared/change-manifest.md) |
+| **Change manifest** | Each harness edit names the test that fails without it and passes with it; `scripts/check.sh` refuses an entry without one. Predictions judged after the fact were retired: none of 122 was confirmed. | [`_shared/change-manifest.md`](gh:resources/skills/_shared/change-manifest.md) |
 
 ## pass^3
 

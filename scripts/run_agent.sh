@@ -195,6 +195,9 @@ if [ "$RC" -ne 0 ] && { printf '%s' "$OUT"; cat "$ERRF"; } | grep -qE "$AUTH_RE"
   else
     jq -cn --arg now "$NOW" --arg job "$JOB" '{since: $now, last: $now, runs: 1, jobs: [$job]}' > "$ALARM"
     osascript -e 'display notification "Headless agent jobs are failing. Run claude in a terminal and log in." with title "Claude login expired" sound name "Basso"' >/dev/null 2>&1 || true
+    # the Mac is often asleep or unwatched: the same alert as a reminder reaches the phone. In the foreground
+    # (launchd kills a backgrounded child with the job), capped at 20 s; a failure lands in output/phone-decisions.log
+    python3 "$REPO_ROOT/scripts/phone_decisions.py" alert "Claude login expired" "Headless agent jobs are failing. Run claude in a terminal and log in." >/dev/null 2>&1 || true
   fi
 elif [ "$RC" -eq 0 ]; then
   rm -f "$ALARM"
@@ -269,6 +272,7 @@ PY
       jq -cn --arg raw "$EXP_RAW" --arg d "$EXP_DATE" --argjson e "$EXP_EPOCH" --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
         '{expires_at: $raw, expires_date: $d, expires_epoch: $e, since: $now}' > "$EXPIRY.tmp" && mv "$EXPIRY.tmp" "$EXPIRY"
       osascript -e "display notification \"Run claude auth login in a terminal before then.\" with title \"Claude login ends $EXP_DATE\" sound name \"Basso\"" >/dev/null 2>&1 || true
+      python3 "$REPO_ROOT/scripts/phone_decisions.py" alert "Claude login ends $EXP_DATE" "Run claude auth login in a terminal before then." >/dev/null 2>&1 || true
     fi
   else
     rm -f "$EXPIRY"

@@ -6,7 +6,8 @@ Files are the interface (Charter §5), one folder per task under output/tasks/<i
   STATUS.json  written by the worker: working | needs_input | done | failed (+ question, summary…)
   answers/     the user's replies, one file each, from the console or relayed by the conversation
                (console disabled 2026-12-13: `uv run --with fastapi webapp/tasks.py answer <task-id> "<text>"`
-               writes the answer and runs one tick for that task, e.g. Go / Reject / Defer on an upgrade)
+               writes the answer and runs one tick for that task, e.g. Go / Reject / Defer on an upgrade;
+               state `resuming` = the answer waits for a free slot, and `tasks.py tick <task-id>` launches it later)
   meta.json    written only here: session id, launches, which answers were consumed, notifications
 
 A watcher launches new tasks, resumes a paused one when an answer appears (`--resume` on the
@@ -354,15 +355,17 @@ async def new_plan(request: Request):
     return {"id": tid}
 
 
-def new_research(title, question, decision, scope):
-    """A research task written by the console (e.g. an idea's Dive deeper). The watcher launches it."""
+def new_research(title, question, decision, scope, preapproved=False):
+    """A research task written by the console (e.g. an idea's Dive deeper). The watcher launches it.
+    preapproved: the user's Go was given up front (an idea ticked on the phone), so the plan check-in is skipped."""
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40] or "research"
     tid = f"{time.strftime('%Y%m%d-%H%M')}-{slug}"
     d = TASKS / tid
     if d.exists():
         raise HTTPException(409, "a task with this name was just started; wait a minute")
     d.mkdir(parents=True)
-    (d / "TASK.md").write_text(f"---\ntitle: {title[:80]}\ndepth: standard\nrequested: {time.strftime('%Y-%m-%dT%H:%M:%S%z')}\n---\n\n"
+    (d / "TASK.md").write_text(f"---\ntitle: {title[:80]}\ndepth: standard\n{'preapproved: true' + chr(10) if preapproved else ''}"
+                               f"requested: {time.strftime('%Y-%m-%dT%H:%M:%S%z')}\n---\n\n"
                                f"## Question\n{question}\n\n## Decision it informs\n{decision}\n\n## Scope & constraints\n{scope}\n")
     return tid
 
@@ -538,8 +541,18 @@ async def flag_receipt(tid: str, request: Request):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if len(a) != 3 or a[0] != "answer" or not a[2].strip():
-        sys.exit('usage: webapp/tasks.py answer <task-id> "<text>"')
+    if len(a) == 2 and a[0] == "dive":   # an idea ticked on the phone (phone_decisions.py): the console's Dive deeper
+        sys.path.insert(0, str(REPO / "resources/skills/workflow-ops/idea-engine/scripts"))
+        import ideas
+        it = next((i for i in ideas.ideas() if i["id"] == a[1]), None)
+        if not it or it["status"] != "new":
+            sys.exit(f"{a[1]}: no open idea with this id; nothing started")
+        tid = new_research(*ideas.deeper_brief(it), preapproved=True)
+        ideas.add_task(it["id"], tid)
+        a = ["tick", tid]
+    if not ((len(a) == 3 and a[0] == "answer" and a[2].strip()) or (len(a) == 2 and a[0] == "tick")):
+        sys.exit('usage: webapp/tasks.py answer <task-id> "<text>" | tick <task-id> | dive <idea-id>   '
+                 '(tick: launch an answer left waiting for a free slot; dive: research an open idea)')
     try:
         d = task_dir(a[1])
     except HTTPException:
@@ -547,11 +560,12 @@ if __name__ == "__main__":
     import os
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
     tick(env, only=d.name)   # a freshly staged task gets its meta.json first, or the answer below would be skipped
-    meta, status = load(d / "meta.json", None), load(d / "STATUS.json", {})
-    if meta is None or not answerable(d, status) or unconsumed(d, meta) or alive(meta):
-        sys.exit(f"{d.name}: not waiting for an answer (state: {state_of(d, meta, status)}); nothing written")
-    (d / "answers").mkdir(exist_ok=True)
-    (d / "answers" / f"{time.strftime('%Y%m%d-%H%M%S')}{time.time_ns() // 1000 % 1_000_000:06d}.md").write_text(a[2].strip() + "\n")
-    tick(env, only=d.name)
+    if a[0] == "answer":
+        meta, status = load(d / "meta.json", None), load(d / "STATUS.json", {})
+        if meta is None or not answerable(d, status) or unconsumed(d, meta) or alive(meta):
+            sys.exit(f"{d.name}: not waiting for an answer (state: {state_of(d, meta, status)}); nothing written")
+        (d / "answers").mkdir(exist_ok=True)
+        (d / "answers" / f"{time.strftime('%Y%m%d-%H%M%S')}{time.time_ns() // 1000 % 1_000_000:06d}.md").write_text(a[2].strip() + "\n")
+        tick(env, only=d.name)
     meta, status = load(d / "meta.json", None), load(d / "STATUS.json", {})
     print(f"{d.name}: {state_of(d, meta, status)}" + (f" ({len(meta.get('launches', []))} launch(es))" if meta else ""))

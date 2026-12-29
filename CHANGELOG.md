@@ -6,7 +6,23 @@ GitHub release (`.github/workflows/release.yml`); the release fails if the secti
 
 ## [Unreleased]
 
+### Changed
+- **Tests, not predictions.** A harness change now names the test that fails without it and passes with it;
+  `scripts/check.sh` refuses a change-log entry without one (`_shared/scripts/change_log_check.py`). The
+  verification brake and the LLM verdict judge are removed: of 122 predictions judged after the fact, none was
+  confirmed.
+- **Corrections become checks.** Feedback memories record what enforces them (`enforced_by:`) and when they came
+  back (`recurred:`); the memory sweep flags a rule that recurred twice while still prose, and a check that
+  went missing. The LinkedIn pre-publish audit vetoes a draft that admits AI-written LinkedIn content.
+
 ### Added
+- **Work queue with a board.** A voice message or a `Todo:` text in your own Messages thread becomes a task: the
+  Mac transcribes it on device, a short triage run sends back up to three open questions by iMessage, you answer
+  with `T12: …`. Monday to Friday, 07:00 to 16:00, every 30 minutes, the ready task with the highest priority is
+  worked headless ($8 and 45 minutes a run, 8 runs a day); the result arrives as a PDF in your work mail and the
+  thread says done. Nothing runs by itself on weekends. A Jira-style board (`output/work/board.html`: Open, In
+  progress, In review, Done, plus the last day's scheduled agent runs) refreshes itself in the browser
+  (`workflow-ops/work-queue`).
 - **Breakfast delivery through Apple Reminders.** The daily briefing runs in the evening and offers its topics
   as a Reminders list; you tick up to four, a 21:30 run makes the NotebookLM episodes for those and copies the
   audio to iCloud Drive, and one reminder fires on your phone at 07:00 the next workday, Mac asleep or not

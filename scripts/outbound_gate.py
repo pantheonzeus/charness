@@ -47,6 +47,12 @@ def vault_names():
     return accounts, people
 
 
+def pack_client_names():
+    """Clients with no account note yet, and their short forms (a short form, e.g. "ACME"), from every pack. Public text
+    only: no domain map relates them, so in a mail they would block a reply to that client's own people."""
+    return [n for slug in employer.packs() for n in employer.get("confidentiality.client_names", [], slug)]
+
+
 def domain_companies():
     """domain → company, from every employer pack (current and former)."""
     out = {}
@@ -107,6 +113,8 @@ def related(a, b):
 
 def scan(text, recipients=(), public=False, allow=()):
     accounts, people = vault_names()
+    if public:
+        accounts += [n for n in pack_client_names() if n not in accounts]
     ours = set(employer.company_names()) | {n.lower() for n in employer.company_names()}
     allowed = {a.lower() for a in allow}
     dmap = domain_companies()

@@ -1,0 +1,72 @@
+---
+id: work-queue
+aliases: [work-queue, work board, todo queue, voice task]
+name: "Work Queue — Voice Messages and Todos In, Questions Back, One Task per Slot, a Jira-Style Board"
+category: workflow-ops
+description: "Send a voice message or a `Todo:` text to your own Messages thread. The Mac transcribes it on device; a triage run (job `work-triage`, $1) writes title, priority and up to 3 questions, sent back by iMessage; you answer with `T12: …`. Mon–Fri 07:00–16:00, every 30 minutes, the ready task with the highest priority is worked headless (job `work-runner`, $8 / 45 min, 8 a day); the result goes to your work mail as a PDF and `ok T12` closes it. Standing goals ride on the same tickets: a voice message starting with \"Goal\" or `Todo: Goal: …` gets a read-back at any hour (end state, purpose, signal, what you expect, guardrails, review date, what you left out); `ok T12` confirms it as G<n> in `output/goals/`; `tie <feed> G1` and `goals check` keep every feed tied to a goal. The board (`output/work/board.html`) shows Open, In progress, In review, Done, the goals and the last 24 hours of scheduled runs."
+triggers: [work queue, work board, task board, jira board, todo from phone, voice memo task, voice message task, send me questions, what is on my board, add a task, todo queue, prioritise tasks, work slots, standing goal, goal by voice, goal register, tie a feed to a goal, feeds without a goal]
+tags: [workflow-ops, phone, messages, imessage, voice, launchd, loop, headless, board, queue, pdf, mail]
+related: ["[[phone-ask]]", "[[phone-capture]]", "[[bender-go]]", "[[daily-intel-briefing]]"]
+status: active
+version: 2
+created: 2026-12-26
+updated: 2026-12-29
+modules: [file-backed-state, file-backed-handoff]
+scripts: [scripts/work_queue.py]
+schema: [schema/com.cbrain.work-intake.plist, schema/com.cbrain.work-queue.plist, schema/com.cbrain.work-board.plist]
+requires:
+  tools: [uv, claude, Google Chrome, xcrun swiftc (Command Line Tools), afconvert]
+  auth: ["~/.config/mail-triage/send-token.json (gmail.send, the work mailbox)", "Full Disk Access for output/phone-play/bin/phone-play-watch (again after its rebuild)", "Automation: python3 → Messages (already granted for phone-play)"]
+vault_writes: []
+---
+
+# Work Queue
+
+**Contract**
+- **Input:** in your 1:1 iMessage thread with yourself (`~/.config/cbrain/imessage-to`): a voice message (the record button in Messages, or any audio file), or a text starting with `Todo:`. From the keyboard: `work_queue.py add "<text>" [--prio 1]`. From a job: `add … --source job:<name>`.
+- **Voice replies:** a voice message that starts with "T1", "Ticket 1" or "Task one" (German number words too) answers that ticket. Without a ticket named, it answers the one ticket waiting for your answers, if exactly one is and its questions went out in the last 12 hours; the thread then says so ("If it was a new task, text Todo: …"). Otherwise it is a new ticket. The recording is kept as `voice-<n>.<ext>` in the ticket.
+- **Texts that steer it:** `T12: <text>` answers T12's questions, or asks for changes when it is in review · `ok T12` closes it · `drop T12` drops it · `prio T12 1` sets P1 (high), P2 or P3 · `T12` says where it stands. Replies start with `Jarvis:`.
+- **Output:** per task `output/work/T<n>/`: `task.json` (state, history, runs, cost), `SOURCE.md` (your words; for a voice message both transcripts), `voice.<ext>`, `TRIAGE.json`, `RESULT.md` and `RESULT.pdf` (earlier rounds kept as `RESULT-v<n>.md`), `files/`. Run state: `output/.runs/<stamp>-work-T<n>/` (TASK.md, PROMPT.md, TASK.json, RESPONSE.md, run.log, SENT.json). The board: `output/work/board.html`. Log: `output/work-queue.log`.
+- **States and board columns:** Open = new (triage pending), questions (waiting for you), ready (queued) · In progress = running · In review = result delivered, or failed twice · Done = done or dropped (14 days shown).
+- **Budget:** triage $1 per run, 20 a day; work $8 and 45 minutes per run (process group killed on timeout), 8 a day; keyboard runs are neither capped nor counted. No run starts while the send login or your own address is missing. A failed run goes back in the queue once, the second failure goes to review; a run `run_agent.sh` never started (its circuit open, exit 75) counts as neither.
+- **Done when:** the task is in review with `SENT.json` in its run folder and the thread says done; it is Done after your `ok`.
+
+**Flow (code, never a model, except the two runs)**
+1. **Watcher** (`scripts/phone_play_watch.swift`, launchd `com.cbrain.phone-play`, the only process with Full Disk Access): a voice message is copied into `~/Library/Application Support/cbrain/work/spool/<rowid>.<ext>`, then `<rowid>.work` names it; a steering text goes into `<rowid>.work` directly. An attachment still downloading is retried for 10 minutes. It starts no process.
+2. **Intake** (`work_queue.py intake`, launchd `com.cbrain.work-intake` on every spool change, any day): texts are applied at once; a voice message moves to `output/work/inbox/`, is converted to WAV (`afconvert`) and transcribed twice on the Mac (phone-capture's `transcribe.swift`, German and English: it cannot tell them apart), then becomes a task. The second copy of a self-sent recording is dropped by content hash. No speech or two failures: the file goes to `inbox/failed/` and the thread says so. Outside a slot the reply is `T12 stored. Work starts Monday 07:00`; inside one, triage runs at once. Intake reads the spool again until it is empty, so a text sent during a transcription or a triage is not left waiting.
+3. **Triage** (job `work-triage`, slots only): reads the vault to understand the item and writes `TRIAGE.json`: title, priority (1 = deadline within two working days, client- or money-critical, or said to be urgent; 3 = someday; else 2), a brief a colleague could work from, 0 to 3 questions, language. With questions the task waits for you; without, it is queued. Two failed triages queue it from your own words. A priority you set (`prio T12 1`, `add --prio 1`) beats the model's; a task you dropped, closed or started while its triage ran keeps your decision and the triage is discarded.
+4. **Slot** (`work_queue.py tick`, launchd `com.cbrain.work-queue`: Monday to Friday 07:00, 07:30 … 16:00): intake, triage, then one work run on the ready task with the highest priority (oldest first among equals), unless a run is still going or 8 ran today. A task left `running` by a killed run is put back when the next slot finds the run lock free.
+5. **Run** (job `work-runner`): the packet holds your words, the brief, the answers and any change requests, and names the last result in a rework. It writes `RESULT.md` (or `QUESTIONS.md`, which sends the task back to you with the questions).
+6. **Deliver:** phone-ask's `deliver` prints `RESULT.md` with raw HTML and images off, refuses credential-shaped text and mails the PDF to the one address in git config (`Your task T12 is done`). The thread: `T12 done: <title>. PDF in your work mail. Text ok T12 to close it, or T12: <changes> for another round.`
+
+**What reaches the phone** — titles, questions and fixed replies, by iMessage to your own thread, the channel your voice message or todo came in on. A title or question that names a vault account, contact or channel your own words (memo, todo, answers) did not name is held back: the text says the questions are on the board (`outbound_gate.scan`, public mode; a gate error holds it back too). Results go only to the work mailbox, as Phone Ask's do (send-gate exception approved 2026-12-19: the script sends to one address from config, never from the task or the result).
+
+**Standing goals (plan v2, Phase 2)** — the goals every feed and job should serve, in your words.
+- **In:** a voice message that starts with "Goal" or "Ziel" (either transcript reading), or the text `Todo: Goal: <the goal>` (the colon is required, so "Todo: Goal setting workshop" stays a task). It becomes a goal ticket, never worked by work-runner (`run T12` refuses it). A spoken "Goal …" is a new goal even when another ticket waits for answers.
+- **Read-back at any hour:** the same `work-triage` job, with a coach instruction, writes `TRIAGE.json`: title, end state, purpose, signal (what the feeds should bring), what you expect to hear, guardrails, review date (+30 days if you gave none) and the elements you did not state. It restates your goal; it neither researches nor adds positions. The thread gets the read-back; one that names vault content your words did not is held on the board (same gate as questions).
+- **Confirm or change:** `ok T12`, `T12 ok`/`go`/`passt`, or the same spoken with the key before or after ("Okay T12", "T12 passt"), confirms it as `G<n>`. A spoken confirmation counts only when the reading in the goal's own language holds nothing but the confirming word and the key; anything more is treated as changes. It becomes `G<n>` in `output/goals/goals.json` and `output/goals/GOALS.md` (indexed into the vault by deliverable-index). `T12: <changes>` (text or voice) sends it back to the coach. Two failed read-backs leave it in review; `T12: <the goal in other words>` retries. A `goals.json` or `feeds.json` that does not parse is never overwritten: confirm and `tie` refuse until it is fixed. An unnamed voice reply goes to the one task waiting for answers first, and to the one goal waiting for confirmation only when no task waits; a key at the end of a voice reply ("…, T12") names the ticket too.
+- **Feeds:** `work_queue.py tie <feed> G1 G2` records the goals a feed serves (`output/goals/feeds.json`; feeds = the scheduled jobs in `FEEDS`). `goals check` lists feeds that ran in the last 14 days and serve no goal. `goals` lists the register. The board shows the goals and their feeds.
+- **Not yet:** re-pointing each feed's topics to its goals (needs the goals first), and the audio read-back (Phase 3, iMessage audio).
+
+**Keyboard** (weekends, evenings, or any time): `work_queue.py list` · `run T12` (now, slot or not; triages a new task first) · `answer T12 "<text>"` · `ok T12` · `drop T12` · `prio T12 1` · `add "<text>"` · `board --open`. `tick --force` runs one slot outside the window (the cap still holds).
+
+**The board** — one static page, no server and no external loads: four columns, cards with key, priority colour, source, state badge, questions while it waits for you, cost so far, links to `RESULT.pdf`, `RESULT.md` and `SOURCE.md`; below, every scheduled agent run of the last 24 hours from `output/.runs/_ledger/` (job, outcome, cost, minutes). It reloads every 30 seconds, is re-rendered on every change and every 5 minutes (`com.cbrain.work-board`), and opens in the default browser once per boot. Moving cards happens by text or keyboard, not on the page.
+
+**Reminders** — the existing Reminders flows stay as they are. The 07:00 "Podcasts ready" reminder (built the evening before by `wrapup.py`) carries one line: `Work queue: N waiting for your answers, N to review, N queued`.
+
+**Setup (once)**
+1. Messages on the phone: Settings › Apps › Messages › Audio Messages › Expire: **Never** (an audio message you played is otherwise deleted after 2 minutes, possibly before the Mac copies it).
+2. Rebuild the watcher and grant it Full Disk Access again: `python3 scripts/phone_play.py build`, then System Settings › Privacy & Security › Full Disk Access › + › `output/phone-play/bin/phone-play-watch`. Until then "play 2", `Ask:` and this queue are all off.
+3. Copy the four plists (`schema/*.plist` here and `scripts/com.cbrain.phone-play.plist`) to `~/Library/LaunchAgents/`, replacing `/Users/you` with your home folder, and load them: `launchctl bootout gui/$(id -u)/com.cbrain.phone-play; for j in phone-play work-intake work-queue work-board; do launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.cbrain.$j.plist; done`.
+
+**Gotchas**
+- **Texts from a terminal:** a VS Code terminal may not drive Messages ("Not authorized to send Apple events"), so `send()` leaves the text in the spool as `<ns>.say` and the intake job (launchd, allowed) sends it within seconds. Only texts starting with `Jarvis:` are relayed, only to your own thread.
+- **The Mac must be awake** in the slots. A slot missed in sleep fires once on wake and does nothing outside the window.
+- **Language:** both transcripts go to triage; a mixed German-English memo comes out rough in both.
+- **Any process running as you can write the spool**, and a `.work` file there adds a task or answers one. No scheduled job can (write-boundary hook, sandboxes); an interactive session could. A `T12 stored` you did not send is the tell.
+- **Anyone with your unlocked phone can queue work**, up to 8 × $8 a day, and read the results in your mail (as Phone Ask).
+- **Employer-bound.** The send token and the mailbox are the current employer's; the loops are listed in the employer pack and stop at exit.
+- **Scheduled jobs stay on their own clocks.** The board shows their runs; they are not queued or reprioritised here.
+- **The runner cannot write the vault or code.** A task that needs either gets a result with the proposed change; apply it at the keyboard.
+
+**Tests:** `python3 resources/skills/workflow-ops/work-queue/scripts/work_queue.py selftest` (in `scripts/check.sh`): window and next slot, text parsing, intake and dedupe, voice inbox, triage on weekends (nothing) and in a slot, the phone gate, answers, pick order, delivery, rework with the earlier result, questions from the run, timeout and second failure, unsent mail, recovery of a dead run, daily cap, run lock, replies never carry vault text, board columns, escaping and no external loads; goals: text and voice intake (colon required in text), read-back on a weekend, changes, read-back and confirmation held when the title or body names vault content, confirm by text and by voice with the key before or after, a change reading next to a bare "Ja." stays a change, refusals, a corrupt register left untouched, per-kind inference, register and GOALS.md, failed read-backs, tie and goals check (empty and unreadable ledgers), the confirm card and the goals table on the board. Not covered: the real watcher (test mode: `PHONE_PLAY_DB=<fake chat.db> PHONE_PLAY_HANDLE=<handle> PHONE_PLAY_ONCE=1 phone-play-watch <play> <ask> <work>`, run on 2026-12-26 against a fake database with an audio attachment), transcription, the live runs and the mail. The first voice message is that test.

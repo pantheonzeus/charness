@@ -8,8 +8,13 @@
 #   - an encoded blob: an unbroken run of >= 56 letters and digits with at least 4 of each (word slugs
 #     break on _ - +, document ids are 44)
 #   - a query string longer than 300 characters, or one parameter value longer than 150
+# For the full-context prompt jobs (CBRAIN_JOB=bender: a prompt from a Google Doc; phone-ask: an "Ask:" text from the
+# phone; work-runner: a task from the work queue; all read the vault) two more checks:
+#   - a URL whose path and query exceed 200 characters (prose smuggled into a path);
+#   - the query or URL, split into words, run through scripts/outbound_gate.py --public: any vault account,
+#     contact or internal channel name is denied. This check fails CLOSED: no gate answer, no call.
 # Denies are traced to output/.runs/_forensics/hooks.jsonl like write-boundary's.
-# FAIL-OPEN like write-boundary: a parse problem never blocks a call.
+# FAIL-OPEN like write-boundary for the shape checks: a parse problem never blocks a call.
 # Test: bash .claude/hooks/tests/egress-guard.test.sh
 set -uo pipefail
 
@@ -38,9 +43,38 @@ elif any(len(v) > 150 for _, v in parse_qsl(q)):
     print("one query parameter is over 150 characters")
 PY
 )"
+REPO="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+case "${CBRAIN_JOB:-}" in bender|phone-ask|work-runner) prompt_job=1 ;; *) prompt_job= ;; esac
+if [ -z "$reason" ] && [ -n "$prompt_job" ]; then
+  words="$(/usr/bin/python3 - "$target" <<'PY' 2>/dev/null
+import re, sys
+from urllib.parse import urlsplit, unquote
+t = sys.argv[1]
+if "://" in t:
+    u = urlsplit(t)
+    rest = u.path + ("?" + u.query if u.query else "")
+    if len(rest) > 200:
+        print(f"LONG {len(rest)}")
+        sys.exit()
+print(re.sub(r"[-_+/.?=&%#:]+", " ", unquote(t)))
+PY
+)"
+  case "$words" in
+    "") reason="the $CBRAIN_JOB confidentiality check could not read it" ;;
+    "LONG "*) reason="its path and query are ${words#LONG } characters ($CBRAIN_JOB limit 200)" ;;
+    *)
+      tmp="$(mktemp "${TMPDIR:-/tmp}/egress.XXXXXX")" && printf '%s\n' "$words" > "$tmp"
+      found="$(/usr/bin/python3 "$REPO/scripts/outbound_gate.py" check "$tmp" --public 2>/dev/null)"; rc=$?
+      rm -f "$tmp"
+      if [ "$rc" -eq 1 ]; then
+        reason="$(printf '%s' "$found" | head -1) ($CBRAIN_JOB: no client or contact names leave in a query)"
+      elif [ "$rc" -ne 0 ]; then
+        reason="the $CBRAIN_JOB confidentiality check failed (exit $rc), so the call is held"
+      fi ;;
+  esac
+fi
 [ -z "$reason" ] && exit 0
 
-REPO="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 msg="egress guard: $tool blocked because $reason — research never needs to send that out. If this URL is genuinely public and needed, fetch the page without the data in it, or ask the principal."
 log="$REPO/output/.runs/_forensics/hooks.jsonl"
 if mkdir -p "$(dirname "$log")" 2>/dev/null; then

@@ -6,11 +6,11 @@ category: content
 description: Language pass for every English text that goes to a reader (proposal, deck, mail, report, post) — direct like a capable partner in conversation, without AI staccato, stacked "not X but Y" frames, aphorisms, AI vocabulary or German-English calques; facts, numbers and structure stay exact, headlines state the benefit. Shares the klartext-deutsch check script.
 triggers: [english text, in english, edit this text, polish the english, proofread, tighten the copy, sounds like ai, ai slop, rewrite in english, english version, translate to english, deck copy, english mail, plain english]
 tags: [writing, english, style, anti-slop, proposals, decks]
-related: ["[[klartext-deutsch]]", "[[communication-architecture]]", "[[proposal-challenger]]"]
+related: ["[[klartext-deutsch]]", "[[communication-architecture]]", "[[proposal-challenger]]", "[[academic-paper-style]]"]
 status: active
-version: 1
+version: 2
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 scripts: [../klartext-deutsch/scripts/text_check.py]
 ---
 
@@ -26,6 +26,7 @@ scripts: [../klartext-deutsch/scripts/text_check.py]
 - **Always** (Charter §2, language pass): every English text that someone other than the principal-in-chat will read. That covers deliverables, decks, proposals, mail, posts and reports, whether or not anyone asks for it.
 - Not for: conversation with the principal (Soul.md governs that), code, quotes and ingested text (sources are quoted, never reworded), contract text taken over verbatim.
 - German texts: [[klartext-deutsch]].
+- Academic papers (manuscripts, sections, abstracts for a journal or conference): [[academic-paper-style]] sets the register and structure first. Its override table replaces rules 1 to 3, 6, 8 (technical terms only), 10, 11 to 13 and part of 14 (sentence order) for the paper; every other rule here still applies.
 
 **Core Blueprint**
 
